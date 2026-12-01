@@ -557,16 +557,28 @@ def lint_env_filer(path: Path) -> list[Fund]:
         return [Fund('env-fil', None, None, 'git findes ikke paa denne maskine; tjekket for en '
                                                'committet stack.env eller .env er sprunget over.',
                      advarsel=True)]
-    mappe = str(path.resolve().parent)
+    # Git siger selv, hvor compose-filens mappe ligger i repoet. Stien opløses
+    # ikke foerst: gaar den gennem et symlink eller en junction, kan den opløste
+    # sti ligge uden for repo-roden, saa en sammenligning af stier gaar galt.
+    mappe = str(path.absolute().parent)
     try:
-        top = subprocess.run([git, '-C', mappe, 'rev-parse', '--show-toplevel'],
+        top = subprocess.run([git, '-C', mappe, 'rev-parse', '--show-toplevel', '--show-prefix'],
                              capture_output=True, text=True, encoding='utf-8', errors='replace',
                              timeout=30)
         if top.returncode != 0:
             return [Fund('env-fil', None, None, 'compose-filen ligger ikke i et git-repo; tjekket '
                                                    'for en committet stack.env eller .env er '
                                                    'sprunget over.', advarsel=True)]
-        rod = top.stdout.strip()
+        # To linjer: repo-roden og compose-filens mappe relativt til den, med /
+        # som skilletegn og / til sidst. Ligger filen i selve roden, er den
+        # anden linje tom.
+        linjer = top.stdout.split('\n')
+        rod = linjer[0].strip()
+        compose_mappe = linjer[1].strip().rstrip('/') if len(linjer) > 1 else ''
+        if not rod:
+            return [Fund('env-fil', None, None, 'git kunne ikke sige, hvor compose-filen ligger i '
+                                                   'repoet; tjekket for en committet stack.env eller '
+                                                   '.env er sprunget over.', advarsel=True)]
         r = subprocess.run([git, '-C', rod, 'ls-files', '-z'],
                            capture_output=True, text=True, encoding='utf-8', errors='replace',
                            timeout=30)
@@ -577,11 +589,6 @@ def lint_env_filer(path: Path) -> list[Fund]:
         return [Fund('env-fil', None, None, f'`git ls-files` fejlede ({r.stderr.strip()[:200]}); '
                                                f'tjekket for en committet stack.env eller .env er '
                                                f'sprunget over.', advarsel=True)]
-    # Compose-filens mappe relativt til repo-roden, med / som skilletegn som i
-    # `git ls-files`. Ligger compose-filen i selve roden, er mappen tom streng.
-    compose_mappe = path.resolve().parent.relative_to(Path(rod).resolve()).as_posix()
-    if compose_mappe == '.':
-        compose_mappe = ''
     fund = []
     for sti in r.stdout.split('\0'):
         if not sti:

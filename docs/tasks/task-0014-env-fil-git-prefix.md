@@ -39,3 +39,13 @@ intet
 
 ## Developers noter
 <Alt over denne overskrift ejes af architect. Alt under skrives kun af developer.>
+
+Bygget i architects tråd efter menneskets ja, uden for rollerne.
+
+**Lavet:**
+- `lint_env_filer` i `scripts/compose_lint.py`: ét kald `git rev-parse --show-toplevel --show-prefix` fra compose-filens mappe (`path.absolute()`, ikke opløst) giver både repo-roden og mappen relativt til den. Sammenligningen med `resolve().relative_to()` er væk. Giver git ingen rod, springes tjekket over med en advarsel.
+- Trin 7 i `del_compose_lint` i `scripts/validate.py`: et midlertidigt git-repo med `deploy/docker-compose.yml` (kopi af `ok/en-service.yml`). En `.env` i roden giver ingen fejl. `deploy/.env` og `deploy/stack.env` giver hver én fejl. Gennem et symlink til `deploy/` giver de samme to fejl og intet nedbrud. Kun `git add`, ingen commit.
+
+**Efterprøvet lokalt** med `.venv` og Docker: selvtesten er grøn. Symlink-delen sprang over, fordi Windows kræver rettigheder til symlinks; den kører i Actions. I hånden gennem en junction uden for repoet: det gamle og det nye script finder begge `deploy/.env` uden nedbrud. Det gamle nedbrud er ikke genskabt lokalt, men koden, der kunne gå ned, findes ikke længere.
+
+README er uændret, fordi reglens opførsel er den samme.

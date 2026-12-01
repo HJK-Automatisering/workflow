@@ -453,12 +453,72 @@ def del_compose_lint() -> int:
         fejl.append(f'{fil}: skal kun bryde `eksternt-netvaerk`, men gav ogsaa fejl paa '
                     f'{", ".join(andre)}')
 
+    # 7) env-fil-reglens afgraensning: kun en committet .env eller stack.env i
+    #    compose-filens egen mappe taeller - den eneste mappe, hvis .env
+    #    stacken laeser. Et midlertidigt git-repo; `git add` er nok, fordi
+    #    reglen laeser indekset med `git ls-files`. Nås compose-filen gennem et
+    #    symlink, maa scriptet ikke gaa ned.
+    env_note = 'env-fil-afgraensning'
+    with tempfile.TemporaryDirectory() as tmp:
+        repo = Path(tmp) / 'repo'
+        deploy = repo / 'deploy'
+        deploy.mkdir(parents=True)
+        compose = deploy / 'docker-compose.yml'
+        shutil.copyfile('tests/compose/ok/en-service.yml', compose)
+        (repo / '.env').write_text('ROD_VARIABEL=findes-for-upstream\n', encoding='utf-8')
+
+        def git(*args):
+            return subprocess.run(['git', '-C', str(repo), *args], capture_output=True, text=True,
+                                  encoding='utf-8')
+
+        if git('init', '-q').returncode != 0:
+            fejl.append(f'{env_note}: kunne ikke oprette et git-repo i {repo}')
+        git('add', '-A')
+
+        def env_fejl(fil):
+            rc, out = koer(fil)
+            if 'Traceback' in out:
+                fejl.append(f'{env_note}: scriptet gik ned paa {fil}: {out.strip()[-300:]!r}')
+            return [l for l in linjer(out, 'error') if '[env-fil]' in l]
+
+        # En committet .env i roden er usynlig for stacken og giver ingen fejl.
+        fundne = env_fejl(compose)
+        if fundne:
+            fejl.append(f'{env_note}: en committet .env i roden gav fejl, selvom compose-filen '
+                        f'ligger i deploy/: {fundne!r}')
+
+        # En committet .env og stack.env i compose-filens mappe giver hver én fejl.
+        (deploy / '.env').write_text('X=1\n', encoding='utf-8')
+        (deploy / 'stack.env').write_text('X=1\n', encoding='utf-8')
+        git('add', '-A')
+        fundne = env_fejl(compose)
+        for navn in ('deploy/.env', 'deploy/stack.env'):
+            if sum(1 for l in fundne if f'`{navn}`' in l) != 1:
+                fejl.append(f'{env_note}: forventede én fejl paa `{navn}`, fik {fundne!r}')
+        if any('`.env`' in l for l in fundne):
+            fejl.append(f'{env_note}: .env i roden gav en fejl: {fundne!r}')
+
+        # Compose-filen naaet gennem et symlink til deploy/: samme to fejl,
+        # intet nedbrud. Paa Windows kraever et symlink ofte rettigheder; saa
+        # springes delen over lokalt. I Actions koerer den altid.
+        link = repo / 'link'
+        try:
+            os.symlink(deploy, link, target_is_directory=True)
+        except OSError:
+            print(f'{env_note}: symlink kunne ikke oprettes her; delen springes over', file=sys.stderr)
+        else:
+            fundne = env_fejl(link / 'docker-compose.yml')
+            if len(fundne) != 2:
+                fejl.append(f'{env_note}: gennem et symlink forventede to fejl paa env-fil, '
+                            f'fik {fundne!r}')
+
     if fejl:
         for f in fejl:
             print(f'::error file={script}::{f}')
         return 1
     print(f'{script}: ok ({len(gode)} gode eksempler, {len(REGLER)} regler, gyldig og '
-          f'ugyldig undtagelse, kontaktperson med forkert vaerdi, proxyens gamle navn)')
+          f'ugyldig undtagelse, kontaktperson med forkert vaerdi, proxyens gamle navn, '
+          f'env-fil-reglens afgraensning)')
     return 0
 
 
