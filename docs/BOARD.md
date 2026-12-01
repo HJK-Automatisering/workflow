@@ -21,6 +21,9 @@ en rapport der har stået her i dagevis, er et fund på vej til at blive glemt.>
 
 | Nr. | Titel | Status | Kilde |
 |---|---|---|---|
+| task-0013 | Valideringen i scripts/validate.py, så den kan køres lokalt | planlagt | interview |
+| task-0014 | env-fil-reglen: compose-filens mappe fra git, og selvtest af afgrænsningen | planlagt | interview |
+| task-0012 | compose-lint: det eksterne netværk mail til mail-client | planlagt | interview |
 
 <`Status` er `planlagt`, `i-gang` eller `afsluttet`. `Kilde` er `interview`
 eller nummeret på den rapport opgaven kom af.>
@@ -29,10 +32,6 @@ eller nummeret på den rapport opgaven kom af.>
 
 | Emne |
 |---|
-| Dokument til I-sikkerhed for dette repo, eller afvis det som ikke relevant |
-| Lokal validering af workflows, så `validate.yaml`s script kan køres uden GitHub Actions |
-| env-fil-reglen: compose-filens mappe skal komme fra git selv, så symlinks og junctions giver en advarsel og ikke et crash |
-| Selvtest i `validate.yaml` af env-fil-reglens afgrænsning til compose-filens mappe |
 
 <Den grove liste: hvad architect kan se der skal laves. **Ingen numre.**
 Et emne får først et nummer når interviewet har gjort det udførbart —
