@@ -1,7 +1,7 @@
 ---
 nummer: task-0012
 titel: compose-lint: det eksterne netværk mail til mail-client
-status: planlagt
+status: i-gang
 kilde: interview
 oprettet: 2026-12-01
 ---
@@ -47,3 +47,17 @@ intet
 
 ## Developers noter
 <Alt over denne overskrift ejes af architect. Alt under skrives kun af developer.>
+
+Bygget i architects tråd efter menneskets ja, uden for rollerne.
+
+**Lavet:**
+- `scripts/compose_lint.py`: `TILLADTE_EKSTERNE` (`proxy`, `mail`) og `GAMLE_NETVAERK`, der peger hvert gammelt navn på sin afløser. Fejlene for de gamle navne og spærren mod undtagelser fra task-0011 gælder nu begge. Beskeden for et andet eksternt netværk nævner begge tilladte og hvad de er til. `alias` er uændret og gælder kun `proxy`.
+- `tests/compose/ok/mail.yml`: en service på `proxy` og `mail`, og en på `mail` alene.
+- `tests/compose/mail-gammelt-navn.yml` med de forventede fejllinjer markeret `# fejl` og to undtagelser, der ikke må dække. Trin 6 i `del_compose_lint` kører nu begge eksempler med gamle navne.
+- README: rækken for `eksternt-netvaerk` og punktet under *Undtagelser*.
+
+**Efterprøvet lokalt** med `.venv` og Docker: selvtesten er grøn med 5 gode eksempler.
+
+**Kørt mod lokale kloner af app-repoer:** 15 har `deploy/docker-compose.yml`. Én bliver rød med denne gren, og kun på `mail-client_default` (to linjer). Den var grøn på `main`. Ingen bruger `mail` endnu. Ingen fejler længere på proxyens gamle navn.
+
+**Ikke efterprøvet:** Lint i GitHub. Det kommer ved push.

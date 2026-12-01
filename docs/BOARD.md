@@ -21,9 +21,9 @@ en rapport der har stået her i dagevis, er et fund på vej til at blive glemt.>
 
 | Nr. | Titel | Status | Kilde |
 |---|---|---|---|
-| task-0013 | Valideringen i scripts/validate.py, så den kan køres lokalt | planlagt | interview |
-| task-0014 | env-fil-reglen: compose-filens mappe fra git, og selvtest af afgrænsningen | planlagt | interview |
-| task-0012 | compose-lint: det eksterne netværk mail til mail-client | planlagt | interview |
+| task-0013 | Valideringen i scripts/validate.py, så den kan køres lokalt | i-gang | interview |
+| task-0014 | env-fil-reglen: compose-filens mappe fra git, og selvtest af afgrænsningen | i-gang | interview |
+| task-0012 | compose-lint: det eksterne netværk mail til mail-client | i-gang | interview |
 
 <`Status` er `planlagt`, `i-gang` eller `afsluttet`. `Kilde` er `interview`
 eller nummeret på den rapport opgaven kom af.>

@@ -682,7 +682,7 @@ forkerte argumenter.
 | `logging` | `logging.options.max-size` eller `max-file` mangler |
 | `ports` | `ports:` findes. Al adgang går via Nginx Proxy Manager |
 | `container-name` | `container_name` findes. Navnet kolliderer på tværs af stacks |
-| `eksternt-netvaerk` | et netværk med `external: true` er ikke `proxy`. Proxyens gamle navn `nginx-proxy-manager_default` fejler på hver linje, hvor det står — netværket på topniveau, et `name:`, der peger på det, og hver services henvisning — og beskeden siger, at det rettes til `proxy` |
+| `eksternt-netvaerk` | et netværk med `external: true` er hverken `proxy` eller `mail`. `proxy` er til services bag Nginx Proxy Manager. `mail` er kun til stakke, der kalder mail-client. De gamle navne `nginx-proxy-manager_default` og `mail-client_default` fejler på hver linje, hvor de står — netværket på topniveau, et `name:`, der peger på det, og hver services henvisning — og beskeden siger, at de rettes til henholdsvis `proxy` og `mail` |
 | `alias` | en service på `proxy` mangler et netværksalias. Ingen krav til aliasets form |
 | `unoedigt-netvaerk` | et netværk stacken selv opretter, har kun én service på sig. Det gælder også `default`, når en service har skrevet det under `networks:`. Hvert netværk optager et adresseområde på værten, og der er kun plads til omkring 31. Står servicen på andre netværk, fjernes det overflødige; står den kun på det ene, sættes `network_mode: bridge` |
 | `implicit-netvaerk` | en service har hverken `networks:` eller `network_mode`. Så sætter compose den på stackens `default`, og stacken opretter et netværk, som ingen har valgt. Vælg det: `network_mode: bridge` for en service, der kun taler ud, ellers de netværk den skal tale med andre services på — også `default`, skrevet ud |
@@ -714,9 +714,10 @@ x-undtagelser:
 - En undtagelse, der ikke rammer nogen fejl, er død og giver en advarsel.
 - For `eksternt-netvaerk` og `unoedigt-netvaerk` er `service` netværkets navn. En committet
   `stack.env` eller `.env` kan ikke undtages.
-- Proxyens gamle netværksnavn `nginx-proxy-manager_default` kan ikke undtages.
-  Netværket lukkes, og en stack på det mister forbindelsen til proxyen. En
-  undtagelse for det dækker intet og giver en advarsel.
+- De gamle netværk `nginx-proxy-manager_default` og `mail-client_default` kan
+  ikke undtages. Proxyens gamle netværk lukkes, og mail-clients stack låses til
+  administratorer; en stack på et af dem mister forbindelsen. En undtagelse for
+  dem dækker intet og giver en advarsel.
 - For `kontakt` er `service` den service, der skulle have båret labelen. Den
   undtager både en forkert værdi på den service og en stack helt uden
   kontaktperson. Uden labelen får stacken ingen mails fra docker-monitor.

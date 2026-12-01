@@ -1,0 +1,40 @@
+# En stak der kalder mail-client: `mail` er eksternt ved siden af `proxy`.
+# `web` staar bag proxyen og sender mails; `worker` sender kun mails og staar
+# kun paa `mail`. Aliaset kraeves kun paa `proxy`.
+services:
+  web:
+    image: ghcr.io/hjk-automatisering/example-app:1.4.2
+    labels:
+      hjk.kontakt: "${CONTACT_EMAIL}"
+    restart: unless-stopped
+    environment:
+      - MAIL_CLIENT_API_KEY=${MAIL_CLIENT_API_KEY}
+    networks:
+      proxy:
+        aliases:
+          - example-app
+      mail:
+    mem_limit: 512m
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  worker:
+    image: ghcr.io/hjk-automatisering/example-worker:1.4.2
+    restart: unless-stopped
+    environment:
+      - MAIL_CLIENT_API_KEY=${MAIL_CLIENT_API_KEY}
+    networks:
+      - mail
+    mem_limit: 256m
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  proxy:
+    external: true
+  mail:
+    external: true
