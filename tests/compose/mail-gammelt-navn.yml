@@ -1,0 +1,66 @@
+# mail-clients gamle netvaerk. Hver linje markeret `# fejl` skal give
+# praecis én fejl paa `eksternt-netvaerk` med netop den linje, og beskeden
+# skal sige at navnet rettes til `mail`: noeglen paa topniveau, et `name:`
+# der gemmer det gamle navn under noeglen `mail`, og hver services henvisning
+# i mapping- og listeform. Ingen andre regler.
+# Begge undtagelser er gyldige, men daekker intet, fordi det gamle navn ikke
+# kan undtages - hverken med netvaerkets navn eller med servicens.
+x-undtagelser:
+  - service: mail-client_default
+    regel: eksternt-netvaerk
+    begrundelse: "Stacken er ikke flyttet endnu"
+    godkendt-af: "Navn Navnesen"
+    dato: "2026-12-01"
+  - service: web
+    regel: eksternt-netvaerk
+    begrundelse: "Stacken er ikke flyttet endnu"
+    godkendt-af: "Navn Navnesen"
+    dato: "2026-12-01"
+
+services:
+  web:
+    image: ghcr.io/hjk-automatisering/example-app:1.4.2
+    labels:
+      hjk.kontakt: "${CONTACT_EMAIL}"
+    restart: unless-stopped
+    networks:
+      proxy:
+        aliases:
+          - example-app
+      mail-client_default:  # fejl
+    mem_limit: 512m
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  worker:
+    image: ghcr.io/hjk-automatisering/example-worker:1.4.2
+    restart: unless-stopped
+    networks:
+      - mail-client_default  # fejl
+    mem_limit: 256m
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  cron:
+    image: ghcr.io/hjk-automatisering/example-cron:1.4.2
+    restart: unless-stopped
+    networks:
+      - mail
+    mem_limit: 128m
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  proxy:
+    external: true
+  mail-client_default:  # fejl
+    external: true
+  mail:
+    external: true
+    name: mail-client_default  # fejl

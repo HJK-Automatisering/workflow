@@ -90,13 +90,22 @@ REGLER = (
     'implicit-netvaerk', 'kontakt',
 )
 
+# De eneste eksterne netvaerk. Begge er oprettet direkte paa vaerten uden en
+# stak og er Public i Portainer, saa alle teams kan bruge dem. `proxy` er til
+# at naa proxyen, `mail` til at naa mail-client.
 PROXY_NETVAERK = 'proxy'
-# Proxyens netvaerk hed dette, foer det blev oprettet direkte paa vaerten.
-# Netvaerket hoerte til proxyens stak, saa stakken kunne ikke laases til
-# administratorer uden at lukke de andre stakke ude. Det gamle navn lukkes og
-# kan derfor ikke undtages: en stak paa det mister proxyen med en groen
-# udrulning.
-GAMMELT_PROXY_NETVAERK = 'nginx-proxy-manager_default'
+MAIL_NETVAERK = 'mail'
+TILLADTE_EKSTERNE = (PROXY_NETVAERK, MAIL_NETVAERK)
+# De netvaerk de afloeser. De blev oprettet af proxyens og mail-clients
+# stakke, og Portainer regner et netvaerk for en del af den stak, der
+# oprettede det: stakken kunne ikke laases til administratorer uden at lukke
+# de andre stakke ude. Navnene kan ikke undtages - en stak paa et af dem
+# mister forbindelsen, naar netvaerket lukkes eller stakken laases, med en
+# groen udrulning.
+GAMLE_NETVAERK = {
+    'nginx-proxy-manager_default': PROXY_NETVAERK,
+    'mail-client_default': MAIL_NETVAERK,
+}
 # docker-monitor laeser labelen og sender stackens kontaktperson sine mails.
 # Vaerdien er altid stackens variabel; en adresse hoerer aldrig i repoet.
 KONTAKT_LABEL = 'hjk.kontakt'
@@ -361,23 +370,23 @@ def lint_service(navn: str, svc, svc_line: int | None) -> list[Fund]:
              'skal tale med andre services paa under `networks:`.',
              key_line(svc, 'networks'))
 
-    # eksternt-netvaerk: en henvisning til proxyens gamle navn. Hver linje
+    # eksternt-netvaerk: en henvisning til et af de gamle netvaerk. Hver linje
     # faar sit eget fund, saa beskeden kan sige praecis hvad der skal rettes.
     # Aliaset tjekkes ikke paa det gamle navn; én fejl pr. aarsag.
     nets = svc.get('networks')
     if isinstance(nets, list):
-        gamle = [(i, item_line(nets, i, svc_line)) for i, n in enumerate(nets)
-                 if n == GAMMELT_PROXY_NETVAERK]
+        gamle = [(str(n), item_line(nets, i, svc_line)) for i, n in enumerate(nets)
+                 if str(n) in GAMLE_NETVAERK]
     elif isinstance(nets, dict):
-        gamle = [(None, key_line(nets, n, svc_line)) for n in nets
-                 if str(n) == GAMMELT_PROXY_NETVAERK]
+        gamle = [(str(n), key_line(nets, n, svc_line)) for n in nets
+                 if str(n) in GAMLE_NETVAERK]
     else:
         gamle = []
-    for _, line in gamle:
+    for gammel, line in gamle:
+        ny = GAMLE_NETVAERK[gammel]
         fund.append(Fund('eksternt-netvaerk', navn, line,
-                         f'henviser til `{GAMMELT_PROXY_NETVAERK}`, som er omdoebt til '
-                         f'`{PROXY_NETVAERK}`. Ret `{GAMMELT_PROXY_NETVAERK}` til `{PROXY_NETVAERK}` '
-                         f'paa denne linje. Det gamle navn kan ikke undtages.',
+                         f'henviser til `{gammel}`, som er erstattet af `{ny}`. Ret `{gammel}` '
+                         f'til `{ny}` paa denne linje. Det gamle navn kan ikke undtages.',
                          kan_undtages=False))
 
     # alias
@@ -404,36 +413,38 @@ def lint_netvaerk(doc) -> list[Fund]:
     if not isinstance(netvaerk, dict):
         return fund
     for navn, spec in netvaerk.items():
-        # Proxyens gamle navn som noegle, uanset hvad der staar under den.
-        if str(navn) == GAMMELT_PROXY_NETVAERK:
-            fund.append(Fund('eksternt-netvaerk', str(navn), key_line(netvaerk, navn),
-                             f'proxyens netvaerk er omdoebt fra `{GAMMELT_PROXY_NETVAERK}` til '
-                             f'`{PROXY_NETVAERK}`. Ret `{GAMMELT_PROXY_NETVAERK}:` til '
-                             f'`{PROXY_NETVAERK}:` paa denne linje, og ret ogsaa servicernes '
-                             f'henvisninger. Det gamle navn kan ikke undtages.',
+        # Et gammelt navn som noegle, uanset hvad der staar under den.
+        if str(navn) in GAMLE_NETVAERK:
+            gammel, ny = str(navn), GAMLE_NETVAERK[str(navn)]
+            fund.append(Fund('eksternt-netvaerk', gammel, key_line(netvaerk, navn),
+                             f'netvaerket `{gammel}` er erstattet af `{ny}`. Ret `{gammel}:` til '
+                             f'`{ny}:` paa denne linje, og ret ogsaa servicernes henvisninger. '
+                             f'Det gamle navn kan ikke undtages.',
                              kan_undtages=False))
             continue
         if not isinstance(spec, dict):
             continue
         external = spec.get('external')
-        # Det gamle navn kan ogsaa gemme sig i `name:` - ogsaa under en noegle,
-        # der hedder `proxy`. `external: {name: x}` er den gamle form.
+        # Et gammelt navn kan ogsaa gemme sig i `name:` - ogsaa under en noegle,
+        # der hedder `proxy` eller `mail`. `external: {name: x}` er den gamle form.
         for kilde in (spec, external):
-            if isinstance(kilde, dict) and str(kilde.get('name')) == GAMMELT_PROXY_NETVAERK:
+            if isinstance(kilde, dict) and str(kilde.get('name')) in GAMLE_NETVAERK:
+                gammel = str(kilde.get('name'))
+                ny = GAMLE_NETVAERK[gammel]
                 fund.append(Fund('eksternt-netvaerk', str(navn),
                                  key_line(kilde, 'name', key_line(netvaerk, navn)),
-                                 f'peger paa `{GAMMELT_PROXY_NETVAERK}` med `name:`. Proxyens '
-                                 f'netvaerk er omdoebt til `{PROXY_NETVAERK}`. Skriv netvaerket som '
-                                 f'`{PROXY_NETVAERK}:` med `external: true` og fjern `name:` paa denne '
-                                 f'linje. Det gamle navn kan ikke undtages.',
+                                 f'peger paa `{gammel}` med `name:`, som er erstattet af `{ny}`. '
+                                 f'Skriv netvaerket som `{ny}:` med `external: true` og fjern '
+                                 f'`name:` paa denne linje. Det gamle navn kan ikke undtages.',
                                  kan_undtages=False))
                 break
         else:
             # `external: {name: x}` er den gamle form; den taeller ogsaa som ekstern.
-            if (er_sand(external) or isinstance(external, dict)) and str(navn) != PROXY_NETVAERK:
+            if (er_sand(external) or isinstance(external, dict)) and str(navn) not in TILLADTE_EKSTERNE:
                 fund.append(Fund('eksternt-netvaerk', str(navn), key_line(netvaerk, navn),
-                                 f'er et eksternt netvaerk. Kun `{PROXY_NETVAERK}` maa vaere '
-                                 f'eksternt; alle andre netvaerk hoerer til stacken selv.'))
+                                 f'er et eksternt netvaerk. Kun `{PROXY_NETVAERK}` (til proxyen) og '
+                                 f'`{MAIL_NETVAERK}` (til mail-client) maa vaere eksterne; alle '
+                                 f'andre netvaerk hoerer til stacken selv.'))
     return fund
 
 
@@ -557,16 +568,28 @@ def lint_env_filer(path: Path) -> list[Fund]:
         return [Fund('env-fil', None, None, 'git findes ikke paa denne maskine; tjekket for en '
                                                'committet stack.env eller .env er sprunget over.',
                      advarsel=True)]
-    mappe = str(path.resolve().parent)
+    # Git siger selv, hvor compose-filens mappe ligger i repoet. Stien opløses
+    # ikke foerst: gaar den gennem et symlink eller en junction, kan den opløste
+    # sti ligge uden for repo-roden, saa en sammenligning af stier gaar galt.
+    mappe = str(path.absolute().parent)
     try:
-        top = subprocess.run([git, '-C', mappe, 'rev-parse', '--show-toplevel'],
+        top = subprocess.run([git, '-C', mappe, 'rev-parse', '--show-toplevel', '--show-prefix'],
                              capture_output=True, text=True, encoding='utf-8', errors='replace',
                              timeout=30)
         if top.returncode != 0:
             return [Fund('env-fil', None, None, 'compose-filen ligger ikke i et git-repo; tjekket '
                                                    'for en committet stack.env eller .env er '
                                                    'sprunget over.', advarsel=True)]
-        rod = top.stdout.strip()
+        # To linjer: repo-roden og compose-filens mappe relativt til den, med /
+        # som skilletegn og / til sidst. Ligger filen i selve roden, er den
+        # anden linje tom.
+        linjer = top.stdout.split('\n')
+        rod = linjer[0].strip()
+        compose_mappe = linjer[1].strip().rstrip('/') if len(linjer) > 1 else ''
+        if not rod:
+            return [Fund('env-fil', None, None, 'git kunne ikke sige, hvor compose-filen ligger i '
+                                                   'repoet; tjekket for en committet stack.env eller '
+                                                   '.env er sprunget over.', advarsel=True)]
         r = subprocess.run([git, '-C', rod, 'ls-files', '-z'],
                            capture_output=True, text=True, encoding='utf-8', errors='replace',
                            timeout=30)
@@ -577,11 +600,6 @@ def lint_env_filer(path: Path) -> list[Fund]:
         return [Fund('env-fil', None, None, f'`git ls-files` fejlede ({r.stderr.strip()[:200]}); '
                                                f'tjekket for en committet stack.env eller .env er '
                                                f'sprunget over.', advarsel=True)]
-    # Compose-filens mappe relativt til repo-roden, med / som skilletegn som i
-    # `git ls-files`. Ligger compose-filen i selve roden, er mappen tom streng.
-    compose_mappe = path.resolve().parent.relative_to(Path(rod).resolve()).as_posix()
-    if compose_mappe == '.':
-        compose_mappe = ''
     fund = []
     for sti in r.stdout.split('\0'):
         if not sti:

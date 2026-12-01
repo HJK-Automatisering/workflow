@@ -9,15 +9,16 @@ Procesregler står i `AGENTS.md`. Åbent arbejde står på `docs/BOARD.md`.
 ## Stak
 
 - GitHub Actions (YAML). Alle actions pinnet til commit-SHA med versionskommentar.
-- Python 3 i `run:`-trin til validering, kun `pyyaml`. Ingen tredjeparts-actions ud over Docker og sigstore.
-- Python-scripts i `scripts/` med `ruamel.yaml`, pinnet i `requirements.txt`. Lokale Python-kald går gennem `.venv` (`.venv\Scripts\python.exe`), som ikke versionsstyres.
+- Ingen tredjeparts-actions ud over Docker og sigstore.
+- Python-scripts i `scripts/` med `ruamel.yaml`, pinnet i `requirements.txt`. Også valideringen i `scripts/validate.py`; `pyyaml` bruges ikke. Lokale Python-kald går gennem `.venv` (`.venv\Scripts\python.exe`), som ikke versionsstyres.
 - cosign v3.1.3 til keyless signering af images mod GHCR og til verifikation før udrulning.
 - trivy 0.76.2 som container (`aquasec/trivy`, pinnet til digest i `TRIVY_IMAGE`) til sårbarhedsscanning før push i `docker-publish.yaml`. Dependabot kan ikke se pinnen; den bumpes i hånden.
 - Dependabot bumper actions og pip-pinnen ugentligt, grupperet `docker`, `sigstore` og `python`.
 
 ## Kommandoer og udgivelse
 
-Der er ingen lokal build- eller testkommando. Validering kører i GitHub Actions via `validate.yaml`.
+Der er ingen build. Valideringen køres lokalt med `.venv\Scripts\python.exe scripts\validate.py` (kræver Docker til
+lint-selvtesten) og i GitHub Actions via `validate.yaml`, som kalder samme script.
 Hvordan repoet udgives (minor-tag og flyt af `v1`, `v2` ved brud, versionstags flyttes aldrig) står i
 `README.md` under *Udgivelse af dette repo*. Gentag det ikke her.
 
@@ -29,7 +30,8 @@ Hvordan repoet udgives (minor-tag og flyt af `v1`, `v2` ved brud, versionstags f
 | `.github/workflows/docker-publish.yaml` | Genbrugeligt build-, push- og signeringsworkflow. Outputs `digest`, `version`, `tags`, `image` |
 | `.github/workflows/deploy-update.yaml` | Genbrugeligt udrulningsworkflow. Verificerer signatur og digest, linter compose-filen og skriver `<image>:<version>` i den på `main`. Pusher som GitHub App, når kalderen sender de to valgfrie app-secrets — ellers som `GITHUB_TOKEN` |
 | `.github/workflows/compose-lint.yaml` | Genbrugeligt lint-workflow. Kører `scripts/compose_lint.py` mod kalderens compose-fil i pull requests. Input `compose_path`, ingen outputs |
-| `.github/workflows/validate.yaml` | Strukturvalidering af de genbrugelige workflows og selvtest af begge scripts mod `tests/compose/`. Kører kun i dette repo |
+| `.github/workflows/validate.yaml` | Kører `scripts/validate.py` i tre trin. Kører kun i dette repo |
+| `scripts/validate.py` | Strukturvalidering af de genbrugelige workflows og selvtest af begge scripts mod `tests/compose/`. Delene `workflows`, `update-image` og `compose-lint`; uden argument alle |
 | `.github/dependabot.yml` | Bumper SHA-pinnede actions og pinnen i `requirements.txt` |
 | `scripts/update_compose_image.py` | Opdaterer `services.<service>.image` på én eller flere services (kommasepareret) i en compose-fil og rører intet andet. Nægter at skrive, hvis en service peger på et andet image-navn. Hentes af `deploy-update.yaml` under kørslen |
 | `scripts/compose_lint.py` | Linter en compose-fil mod de 19 regler i README (*Regler for compose-filen*) med undtagelser i `x-undtagelser`. Regelnavnene deles med agenternes deploy-kontrakt. Hentes af `compose-lint.yaml` og `deploy-update.yaml` under kørslen |
