@@ -21,9 +21,6 @@ en rapport der har stået her i dagevis, er et fund på vej til at blive glemt.>
 
 | Nr. | Titel | Status | Kilde |
 |---|---|---|---|
-| task-0013 | Valideringen i scripts/validate.py, så den kan køres lokalt | i-gang | interview |
-| task-0014 | env-fil-reglen: compose-filens mappe fra git, og selvtest af afgrænsningen | i-gang | interview |
-| task-0012 | compose-lint: det eksterne netværk mail til mail-client | i-gang | interview |
 
 <`Status` er `planlagt`, `i-gang` eller `afsluttet`. `Kilde` er `interview`
 eller nummeret på den rapport opgaven kom af.>
@@ -52,6 +49,9 @@ ellers fyldes `docs/tasks/` med halve idéer.>
 | task-0009 | compose-lint: stackens kontaktperson i labelen hjk.kontakt | bygget |
 | task-0010 | deploy-update kan pushe som GitHub App | bygget |
 | task-0011 | compose-lint: proxyens netværk hedder proxy | bygget |
+| task-0012 | compose-lint: det eksterne netværk mail til mail-client | bygget |
+| task-0013 | Valideringen i scripts/validate.py, så den kan køres lokalt | bygget |
+| task-0014 | env-fil-reglen: compose-filens mappe fra git, og selvtest af afgrænsningen | bygget |
 
 <`Udfald` er `bygget` eller `afvist`. Flyt hertil når architect har vurderet
 opgaven — ikke når udrulningen er sket; udrulning er ikke en status.

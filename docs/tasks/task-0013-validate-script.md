@@ -1,7 +1,7 @@
 ---
 nummer: task-0013
 titel: Valideringen i scripts/validate.py, så den kan køres lokalt
-status: i-gang
+status: afsluttet
 kilde: interview
 oprettet: 2026-12-01
 ---

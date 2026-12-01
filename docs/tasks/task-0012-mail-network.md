@@ -1,7 +1,7 @@
 ---
 nummer: task-0012
 titel: compose-lint: det eksterne netværk mail til mail-client
-status: i-gang
+status: afsluttet
 kilde: interview
 oprettet: 2026-12-01
 ---

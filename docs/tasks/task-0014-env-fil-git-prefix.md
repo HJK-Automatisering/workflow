@@ -1,7 +1,7 @@
 ---
 nummer: task-0014
 titel: env-fil-reglen: compose-filens mappe fra git, og selvtest af afgrænsningen
-status: i-gang
+status: afsluttet
 kilde: interview
 oprettet: 2026-12-01
 ---
