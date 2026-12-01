@@ -41,3 +41,14 @@ intet
 
 ## Developers noter
 <Alt over denne overskrift ejes af architect. Alt under skrives kun af developer.>
+
+Bygget i architects tråd efter menneskets ja, uden for rollerne, som task-0011.
+
+**Lavet:**
+- `scripts/validate.py` med `del_workflows`, `del_update_image` og `del_compose_lint`. Koden er klippet ordret ud af `validate.yaml` med et hjælpescript, ikke skrevet af. Ændret er kun: importerne samlet øverst, `sys.exit(1)` blevet til `return 1`, og `yaml.safe_load` blevet til `YAML(typ='safe').load` fra `ruamel.yaml`. Scriptet skifter selv til repoets rod, så det kan kaldes hvorfra som helst.
+- `validate.yaml`: et trin installerer `requirements.txt`, og tre trin kalder hver sin del. `pyyaml` installeres ikke længere.
+- README under *Udgivelse af dette repo* og `CLAUDE.md` (stak, kommando, mappestruktur).
+
+**Efterprøvet lokalt** med `.venv` og Docker: alle tre dele er grønne. På en kopi af workflows uden inputtet `compose_path` og uden `timeout-minutes` på deploy-update-jobbet giver delen `workflows` begge fejl og exit 1. En ukendt del giver exit 2. Med `ruamel.yaml` ser delen `workflows` de samme inputs, outputs og secrets som før.
+
+**Ikke efterprøvet:** Kørslen i GitHub. Den kommer med den næste pull request eller det næste push til `main`.

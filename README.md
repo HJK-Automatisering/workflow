@@ -602,6 +602,16 @@ image-linjen, og hvis en lint-regel er strammet eller løsnet, så eksemplerne i
 `tests/compose/` ikke længere falder ud som de skal. Den er grøn, før der
 tagges.
 
+Kontrollerne står i `scripts/validate.py` og kan køres lokalt før en pull
+request, med `.venv` oprettet som under *Lokal kørsel* nedenfor:
+
+```powershell
+.venv\Scripts\python.exe scripts\validate.py
+```
+
+Uden argument kører alle tre dele. `workflows`, `update-image` eller
+`compose-lint` kører én. Selvtesten af lint kræver Docker, ligesom i Actions.
+
 **En strammere lint-regel er et brud.** En compose-fil, der passerer i dag, og
 som fejler efter ændringen, giver en rød release i et app-repo, der intet har
 ændret. Kør scriptet mod de kendte kalderes compose-filer, før `v1` flyttes —
