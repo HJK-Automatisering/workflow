@@ -1,5 +1,5 @@
 ---
-kontrakt-version: 30
+kontrakt-version: 31
 ---
 
 # AGENTS.md — fælles kontrakt
@@ -657,6 +657,70 @@ Reglerne for værdien, og hvad stakkens ejer får, står i `README.md` i
 
 **Står der en stak i drift uden labelen:** sig det, og lad det blive en
 opgave. Ret det ikke i tavshed.
+
+## En stak og dens netværk
+
+Gælder hvert projekt der udrulles som en stak, med samme kendetegn som
+`## En stak og dens kontaktperson`.
+
+**Der er to eksterne netværk, og kun to: `proxy` og `mail`.** Begge er
+oprettet på værten uden for en stak og står som *Public* i Portainer, så alle
+teams kan sætte deres stakke på dem. Alle andre netværk hører til stakken selv.
+Den fælles lint i `HJK-Automatisering/workflow` afviser alle andre eksterne
+netværk under reglen `eksternt-netvaerk`.
+
+Compose-filen skal:
+
+1. **Sætte en service bag Nginx Proxy Manager på `proxy`** (`external: true`)
+   med et netværksalias. Proxyen finder servicen på aliaset. Lint-reglen
+   `alias` kræver det.
+2. **Sætte en service der kalder mail-client på `mail`** (`external: true`).
+   Servicen kalder `http://mail-client-api:8000` med headeren `X-API-Key`.
+   Nøglen står i compose-filen som `${NAVN}` og sættes som stakkens variabel,
+   aldrig i filen, efter lint-reglen `hemmelighed` og `## Værdier hører i .env`.
+   **`mail` er kun til stakke der kalder mail-client.** En stak der ikke
+   sender mail, står ikke på det.
+3. **Aldrig sætte en service på en anden staks netværk.** En stak der
+   tilslutter sig en anden staks netværk, arver den staks adgang i Portainer.
+   Ejes den anden stak af et andet team, fejler udrulningen. Skal en service nå
+   noget i en anden stak, er det et spørgsmål til mennesket, ikke et netværk.
+
+```yaml
+services:
+  web:
+    environment:
+      - MAIL_CLIENT_API_KEY=${MAIL_CLIENT_API_KEY}
+    networks:
+      proxy:
+        aliases:
+          - <alias>
+      mail:
+
+networks:
+  proxy:
+    external: true
+  mail:
+    external: true
+```
+
+**De gamle navne findes ikke længere.** `nginx-proxy-manager_default` og
+`mail-client_default` fejler i lint på hver linje hvor de står, og de kan ikke
+undtages. Foreslå dem aldrig, heller ikke for at nå proxyen eller mail-client.
+
+**Foreslå ikke en undtagelse for `eksternt-netvaerk`**, uden at mennesket har
+sagt ja til netop den. En undtagelse får lint til at bestå, men stakken fejler
+stadig i Portainer, når netværket tilhører et andet team.
+
+**Hvem gør hvad:**
+
+- `developer` skriver compose-filen efter punkterne ovenfor, og nøglen til
+  mail-client i `.env.example` uden værdi.
+- `reviewer` og `security` melder det som fund, når compose-filen til
+  udrulning bruger et andet eksternt netværk end `proxy` og `mail`, et af de
+  gamle navne, eller `mail` i en stak der ikke kalder mail-client.
+
+**Står der en stak i drift på et af de gamle navne:** sig det, og lad det
+blive en opgave. Ret det ikke i tavshed.
 
 ## Dokumentet til I-sikkerhed
 
