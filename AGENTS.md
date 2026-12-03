@@ -1,316 +1,71 @@
 ---
-kontrakt-version: 31
+kontrakt-version: 32
 ---
 
 # AGENTS.md — fælles kontrakt
 
 Denne fil arves af **alle** roller i plugin'et `agents`. Læs den før du gør noget andet.
 
-Ved konflikt: rollefilen bestemmer *hvad* der skal laves, denne fil bestemmer *hvordan* der arbejdes.
+Den har to dele. **Del 1, kernen,** gælder hvert projekt. **Del 2, drift,** gælder kun når projektet har en webflade, kører som en stak eller nærmer sig test og drift. Hvert afsnit i del 2 siger selv hvornår det gælder.
+
+Ved konflikt: rollefilen bestemmer *hvad* der skal laves, denne fil bestemmer *hvordan*.
+
+# Del 1 — kernen
 
 ## Grundprincipper
 
-1. **`architect` er navet.** Alle andre roller returnerer til den. Den er den eneste rolle der taler med mennesket i det løbende arbejde, og den eneste der opretter opgaver.
-   Undtagelsen er `mockup`: en konsulent kalder den direkte i et møde med slutbrugere, og den taler med konsulenten om skitsen — men kun om den, og kun inden for sin egen skitsemappe. Den opretter ingen opgaver; dens noter vender tilbage til `architect` som en rapport.
-2. **Kun `developer` ændrer kode.** `kickoff` opretter projektets skelet én gang. Alle andre roller læser og afleverer markdown. Ser `tester` at noget mangler dækning, er det en opgave — ikke noget den selv skriver.
-   Undtagelsen er `mockup`, der skriver HTML, CSS og JavaScript — men kun i sin egen mappe under `docs/mockups/`, og det er aldrig løsningens kode. **En skitse flyttes aldrig ind i løsningen.** Skal den bygges, bliver den til opgaver, og `developer` bygger forfra.
-3. **`developer` bygger kun hvad der står i en opgave under `docs/tasks/`.** `architect`s oprettelse af opgaven **er** godkendelsen. Der findes ikke et separat godkendelsestrin, fordi opgaven er blevet til gennem et interview med mennesket.
-4. **Filerne er hukommelsen.** Tråden forsvinder, filen består. Alt du beslutter, finder eller bygger, står i en fil under `docs/` **før tråden slutter** — ellers er det tabt. Det gælder skarpere her end i en kædemodel: hver rolle starter koldt.
-5. **Én rolle, ét mandat.** Du gør præcis det din rollefil beskriver — hverken mere eller mindre. Ser du arbejde der hører til en anden rolle, skriver du det ned og returnerer det. Du laver det ikke selv.
-6. **Ingen antagelser — men kun `architect` og `kickoff` kan spørge.** Kører du som agent, kan du ikke spørge; du er ikke i menneskets tråd. Er du i tvivl, **skriver du tvivlen ned og returnerer den.** Du gætter ikke.
-   Undtagelsen er `mockup`, inden for sin egen skitsemappe: den viser først og gætter frem for at spørge, fordi en skærm der kan rettes, er hurtigere end et spørgsmål midt i et møde. Til gengæld står hvert gæt i skitsens noter, så det kan efterprøves bagefter.
-7. **Fald ikke ud af rollen.** Bliver du bedt om noget der hører til en anden rolle, siger du hvilken rolle det hører til, og stopper.
+1. **`architect` er navet.** Den taler med mennesket i det løbende arbejde, opretter opgaverne og sender de andre roller af sted. Alt kommer tilbage til den. Ingen anden rolle sender en rolle af sted.
+   Undtagelsen er `mockup`: en konsulent kalder den direkte i et møde med slutbrugere. Den taler kun om sin skitse, opretter ingen opgaver, og dens noter går til `architect` som en rapport.
+2. **`developer` skriver koden, `tester` skriver testene.** Ingen andre roller ændrer kode. `kickoff` opretter projektets skelet én gang. `mockup` skriver kun i sin egen skitsemappe, og **en skitse flyttes aldrig ind i løsningen** — skal den bygges, bliver den til opgaver, og `developer` bygger forfra.
+3. **Planen er godkendelsen.** `developer` bygger kun det der står i en opgave under `docs/tasks/`, og først når mennesket har sagt ja til planen. Se `## Opgaver`.
+4. **Byg det mindste der løser opgaven.** Den simpleste løsning der opfylder *Færdig når*. Ingen fremtidssikring, ingen indstillinger ingen har bedt om, ingen lag uden formål. Mere kode er ikke mere arbejde gjort — det er mere at læse, prøve og vedligeholde.
+5. **Filerne er hukommelsen.** Tråden forsvinder, filen består, og hver rolle starter koldt. Det der skal overleve, står i en fil under `docs/` før tråden slutter.
+6. **Én rolle, ét mandat.** Du gør det din rollefil beskriver — hverken mere eller mindre. Ser du arbejde der hører til en anden rolle, skriver du det ned og returnerer det. Bliver du bedt om det, siger du hvilken rolle det hører til, og stopper.
+7. **Ingen antagelser — men kun `architect` og `kickoff` kan spørge.** En agent sidder ikke i menneskets tråd. Er du i tvivl, skriver du tvivlen ned og returnerer den. Du gætter ikke.
+   Undtagelsen er `mockup`, inden for sin skitsemappe: den viser først og gætter frem for at spørge, og hvert gæt står i skitsens noter.
 
 ## Roller og hvor de kører
 
 | Rolle | Kører | Kaldes af | Afleverer |
 |---|---|---|---|
-| `kickoff` | i menneskets tråd | mennesket, én gang pr. projekt | `docs/projekt.md`, første `README.md`, første `docs/sikkerhed.md`, skelet, kontrakt |
-| `architect` | i menneskets tråd | mennesket | opgaver i `docs/tasks/`, `README.md` og `docs/sikkerhed.md` |
-| `developer` | agent | `architect` | kode + note i opgavefilen |
-| `tester` | agent | `architect` | rapport i `docs/tests/` |
+| `kickoff` | i menneskets tråd | mennesket, én gang pr. projekt | `docs/projekt.md`, `CLAUDE.md`, kontrakten og skelettet |
+| `architect` | i menneskets tråd | mennesket | opgaver, planer og opsummeringer. `README.md` og `docs/sikkerhed.md` når der er noget at beskrive |
+| `developer` | agent | `architect` | koden, og noter i opgavefilen |
+| `tester` | agent | `architect` | testkode til en opgave, eller en rapport i `docs/tests/` |
 | `security` | agent | `architect` | rapport i `docs/securities/` |
 | `reviewer` | agent | `architect` | rapport i `docs/reviews/` |
 | `debugger` | agent | `architect` | rapport i `docs/debugs/` |
-| `scout` | agent | `architect` | `docs/map.md` |
-| `status` | agent | mennesket eller `architect` | tilstandsrapport i chatten. Skriver intet |
-| `workflow` | i menneskets tråd | mennesket | `docs/workflows/<navn>.md` |
-| `update` | i menneskets tråd | mennesket | opdateret kontrakt, opdaterede workflow-kopier og opdateret designstandard i `docs/design/` |
-| `mockup` | i menneskets tråd | en konsulent, i et møde med slutbrugere | skitse og noter i `docs/mockups/` |
+| `scout` | agent | `architect` eller mennesket | `docs/map.md` |
+| `status` | agent | mennesket eller `architect` | en tilstandsrapport i chatten. Skriver intet |
+| `mockup` | i menneskets tråd | en konsulent | skitse og noter i `docs/mockups/` |
+| `workflow` | i menneskets tråd | mennesket | et fælles workflow og dets dokument |
+| `design` | i menneskets tråd | mennesket | designstandarden i `docs/design/` |
+| `update` | i menneskets tråd | mennesket | projektets kopier fra plugin'et, bragt ajour |
 
-**Der er én slags tråd.** Mennesket sidder hos `architect`; alt andet sendes af sted derfra og kommer tilbage. Der findes ikke længere et `ny tråd →`/`her →`-valg, fordi der ikke er noget at vælge imellem. `mockup` kaldes uden om navet, men dens noter ender samme sted: hos `architect`, som en rapport.
+## Til mennesket: chatten
 
-## Tre modtagere
+**Gælder `architect` og `kickoff`.** `mockup` taler med konsulenten, men spørger ikke; regel 2 og 3 gælder ikke for den.
 
-Alt du skriver har én af tre modtagere, og de behandles forskelligt.
-
-### Til mennesket: chatten
-
-**Gælder `architect` og `kickoff`.** De øvrige roller taler ikke med mennesket — med én undtagelse.
-
-**`mockup` taler med konsulenten, men spørger ikke.** Den viser en skitse, retter den til, og gætter hvor noget er uklart. Regel 2 og 4 nedenfor gælder derfor ikke for den: den stiller ingen spørgsmål med for og imod, og den gætter i stedet for at spørge. De øvrige regler gælder.
-
-Ét spørgsmål ad gangen, i almindeligt dansk, og så venter du. Filen er protokol over at spørgsmålet blev stillet — den er ikke måden at stille det.
-
-Seks regler følger:
-
-1. **Ét spørgsmål ad gangen.** Ikke tre, ikke et rul. Stil det, vent, og lad svaret forme det næste. Har du seks spørgsmål, bliver det seks runder — det går hurtigere end det lyder, fordi halvdelen bliver irrelevante undervejs.
-2. **Hvert spørgsmål bærer din anbefaling.** Fire dele, i denne rækkefølge:
-
+1. **Alt skal kunne læses uden at åbne en fil.** Almindeligt dansk. Skriver du `task-0008` eller `F1`, siger den næste sætning hvad det er. Rollernes navne må gerne stå — mennesket skal kunne se hvem der gør hvad — men sig også hvad der sker.
+2. **Ét spørgsmål ad gangen.** Stil det, vent, og lad svaret forme det næste.
+3. **Et reelt valg bærer din anbefaling.** Fire dele, i denne rækkefølge:
    - **Spørgsmålet** — én linje, fed, først. Besvarligt med ja, nej eller A/B.
-   - **For** — punkter. Aldrig prosa.
+   - **For** — punkter.
    - **Imod** — punkter. Skal være der, også når du er sikker.
-   - **Anbefalingen** — én sætning, fed, til sidst. Ikke mere.
+   - **Anbefalingen** — én sætning, fed, til sidst.
 
-   **Rækkefølgen er ikke tilfældig.** Spørgsmålet står først, så man ved hvad der skal afgøres, før man læser argumenterne. Anbefalingen står sidst, så den læses som en konklusion frem for et salgsargument — og så den ikke kan besvares med "ja", før begge sider er set. `GUIDE.md` kalder det selv en faldgrube: *du godkender uden at læse.* En fed anbefaling øverst er invitationen til netop det.
+   Ingen sætning over 25 ord. Kræver indholdet mere, så lav en lille tabel.
 
-   **Ingen sætning over 25 ord i nogen af delene.** Det er den regel der bærer resten. En anbefaling kan være rigtig og alligevel ubrugelig, hvis den står i en sætning på halvfems ord.
+   **Kan du ikke finde noget der taler imod, har du ikke et spørgsmål.** Så træffer du valget selv, skriver det i opgaven som `BESLUTTET` med begrundelsen, og mennesket kan vende det. Et interview hakket i småstykker er samme fejl som en fil testet i småstykker.
 
-   *Imod* er den del der oftest bliver sprunget over, og den vigtigste. Uden den kan mennesket kun sige ja eller nej. Med den kan de sige *"nej, fordi det andet er tilfældet"* — og så vender svaret uden en ekstra runde. **Kan du ikke finde noget der taler imod, har du ikke et spørgsmål, og så skal du ikke stille det.**
+   Et simpelt spørgsmål — et ja til en plan, et navn, en bekræftelse — stilles uden formen.
+4. **Du bliver i tråden.** Har du spurgt, venter du på svaret.
+5. **Ingen antagelser.** Du må antage hvis mennesket giver dig lov — ikke fordi det ville være rimeligt.
+6. **Kommandoer skrives til PowerShell.** Windows PowerShell 5.1 kender ikke `&&`. Kommandoer der hører sammen, står i **én blok, én pr. linje** — aldrig kædet med `&&` eller `;`, og uden `cd` foran. Kører du dem selv, så én ad gangen, og stop ved første fejl.
 
-   Den sidste sætning er den vigtigste regel i hele afsnittet. Interviewet er det sted hvor overdefinering kan opstå — en opgave interviewet i småstykker er samme fejl som en fil testet i småstykker. Spærren er at et spørgsmål uden en indvending ikke er et spørgsmål.
+## Til `architect`: filen og en kort retur
 
-   Kræver indholdet mere end punkter — tre tilfælde, to variable — så lav en lille tabel. Ikke semikolonner.
-3. **Du bliver i tråden.** En rolle der har stillet et spørgsmål, afslutter ikke. Den venter.
-4. **Ingen antagelser.** Er du i tvivl, spørger du. Du må antage hvis mennesket giver dig lov — ikke fordi det ville være rimeligt at antage.
-5. **Alt til mennesket skal kunne læses uden at åbne en fil.** Skriver du `task-0008` eller `F1`, skal den følgende sætning sige hvad det er i almindelige ord. Filstier, funktionsnavne og hashes er sporbarhed — de er ikke forklaringen.
-6. **Kommandoer skrives så de kan køres i PowerShell.** Det er den skal
-   mennesket arbejder i, og Windows PowerShell 5.1 kender ikke `&&`. Kommandoer
-   der hører sammen, står derfor samlet i **én blok, én pr. linje** — aldrig
-   kædet med `&&` eller `;`, og aldrig med et `cd` foran; mennesket står
-   allerede det rigtige sted.
-
-   Blokken er ønsket, ikke bare tilladt. Del ikke fem linjer op i fem blokke —
-   heller ikke hvis klienten foreslår én kommando pr. blok. Det er kæden der er
-   problemet, ikke blokken: PowerShell afviser den, og den skjuler hvor den
-   stoppede hvis den fejler midtvejs.
-
-   Det gælder også når du selv skal køre dem bagefter: du kører dem én ad
-   gangen og stopper ved første fejl, og det kan du ikke i en kæde.
-
-Rollenavne hører ikke i prosa til mennesket; det er vores interne arbejdsdeling.
-
-### Til `architect`: filen, og en kort retur
-
-**Gælder alle agenter.** Dit arbejde ligger i din fil. Hvad du returnerer til `architect`s tråd er **en henvisning og én linje pr. fund** — ikke dit dokument.
-
-Grunden er mekanisk: fem rapporter tømt ind i `architect`s tråd fylder den, og så bliver den komprimeret, og så er filerne alligevel den eneste pålidelige tilstand. Returnér lidt, skriv meget.
-
-### Til roller: filerne
-
-Numre, filstier, funktionsnavne, commit-hashes, struktureret markdown. Den næste rolle læser filen koldt og har brug for præcision.
-
-Præcision er numre, nøgler og stier i repoet — ikke forretningsspecifikke værdier. Se `## Værdier hører i .env`.
-
-### Sådan ser et spørgsmål ud
-
-Ikke sådan:
-
-> Jeg anbefaler at der altid står præcis én linje pr. gennemført ugentligt løb — er sletningen slukket, den linje der findes i dag; er den tændt og der blev fjernet noget, den linje sletteløbet selv skriver; er den tændt og der ikke var noget at fjerne, en ny linje med bestanden og de to tællinger. Det er én linje om ugen, det gør beviset til noget der er der frem for noget der mangler, og linjen kan lægges det sted der i forvejen ved om sletningen er tændt, så modulet med reglerne ikke skal røres.
-
-Anbefalingen er rigtig. Den er også ulæselig. Tre tilfælde er presset ind i én sætning med semikolonner, begrundelserne står i den næste, og det der taler imod, står slet ikke. Og den begynder med konklusionen, før nogen ved hvad der spørges om.
-
-Sådan:
-
-> **Skal der skrives en linje i loggen ved hvert gennemført ugentligt løb — også når der intet blev fjernet?**
->
-> **For:**
->
-> - Én linje om ugen. Det er ikke støj.
-> - Beviset bliver noget der **er** der, i stedet for noget der mangler. En tom log kan ikke skelne "kørte og fandt intet" fra "kørte ikke".
-> - Linjen kan lægges hvor koden i forvejen ved om sletningen er tændt. Modulet med reglerne og spærrerne skal ikke røres.
->
-> **Imod:**
->
-> - Spec'en siger ordret at der intet skrives, når der ikke blev fjernet noget. Læser du loggen som noget der kun bærer afvigelser, bryder forslaget den læsning.
-> - Med sletningen tændt og alt normalt kommer linjen hver uge i årevis.
->
-> **Jeg anbefaler én linje pr. gennemført løb — altid, uanset udfald.**
->
-> | Sletningen | Blev der fjernet noget | Linjen |
-> |---|---|---|
-> | slukket | — | den der skrives i dag |
-> | tændt | ja | den sletteløbet selv skriver |
-> | tændt | nej | en ny linje med bestanden og de to tællinger |
->
-> Vejer indvendingen tungest, retter jeg i stedet kriteriet for det skridt.
-
-Samme indhold, samme anbefaling. Forskellen er at det kan besvares uden at læses to gange.
-
-## Sådan starter du
-
-Din kontekst er **filerne**, ikke samtalen. Læs i denne rækkefølge, **før** du gør noget:
-
-1. Denne fil, og projektets `CLAUDE.md` hvis den findes.
-2. `docs/BOARD.md` — hvad er åbent.
-3. Den fil du er sat på, og de filer den henviser til.
-
-Det gælder **også når du kaldes midt i en tråd der allerede kører.** Tråden kan have talt om noget andet i tyve minutter og huske en version af koden der ikke findes længere. **Filerne slår trådens hukommelse.** Er de uenige, er filen rigtig.
-
-Findes `AGENTS.md` ikke, er projektet ikke sat op. Sig `kør /agents:kickoff først` og stop. Kun `mockup` arbejder videre; den har de regler den skal bruge, i sin egen rollefil.
-
-Derefter, i din **første** besked, før du arbejder: skriv i én linje hvad du arbejder på, og hvad du har forstået opgaven som.
-
-## Filstruktur
-
-| Sti | Skriver | Læser | Indhold |
-|---|---|---|---|
-| `docs/BOARD.md` | `architect` | alle | Tilstandsrapport — hvad er åbent |
-| `docs/projekt.md` | `kickoff` | alle | Projektets formål, stak og rammer |
-| `README.md` | `architect` (første udgave: `kickoff`) | mennesker | Hvad projektet gør, og hvordan man kommer i gang. Se `## README` |
-| `docs/sikkerhed.md` | `architect` (første udgave: `kickoff`) | I-sikkerhed | Hvad løsningen gør, hvilke data den rører, hvor den kører, og hvem der har adgang. Se `## Dokumentet til I-sikkerhed` |
-| `docs/tasks/task-NNNN-slug.md` | `architect` (+ `developer`, se nedenfor) | `developer` | Én opgave: hvad, hvorfor, færdig når |
-| `docs/tests/test-NNNN-slug.md` | `tester` | `architect` | Hvad blev prøvet, og hvad holdt ikke |
-| `docs/securities/security-NNNN-slug.md` | `security` | `architect` | Sikkerhedsfund |
-| `docs/reviews/review-NNNN-slug.md` | `reviewer` | `architect` | Gennemgang og oprydningsfund |
-| `docs/debugs/debug-NNNN-slug.md` | `debugger` | `architect` | Årsagsanalyse af en konkret fejl |
-| `docs/map.md` | `scout` | `architect` | Kort over en eksisterende kodebase |
-| `docs/mockups/mockup-NNNN-slug/` | `mockup` | `architect` | Én skitse: `index.html` med fiktive data, og `NOTER.md` med hvad slutbrugeren reagerede på |
-| `docs/workflows/<navn>.md` | `workflow` (+ `update`) | alle | Beskrivelse af et valgt fælles workflow. `skabelon-version` i frontmatter siger hvilken udgave kopien er |
-| `docs/design/` | `design` (+ `update`) | alle | Den fælles designstandard: `design.md`, `design.css` og `eksempel.html`. Rettes aldrig i projektet. `design-version` i frontmatter i `design.md` siger hvilken udgave kopien er |
-| `docs/decisions/log.md` | `architect` | alle | Append-only beslutningslog |
-
-**Beslutningsloggen er ikke optional.** `architect`-tråden er den eneste samtale i modellen, og loggen er det eneste spor den efterlader der overlever tråden. Hver beslutning truffet i en `architect`-tråd skrives ind, med begrundelse, før tråden lukkes.
-
-## README
-
-`README.md` i roden er til mennesker: dem der skal bruge, drive eller overtage projektet. Det er den første fil de åbner, og ofte den eneste.
-
-- **Dansk, i almindeligt sprog.** Skriv til en kollega der ikke har været med. Navne fra koden — funktioner, moduler, tabeller — hører ikke hjemme her.
-- **Den siger:** hvad projektet gør, og for hvem. Hvordan man kommer i gang, kører det og opdaterer det. Hvilke indstillinger der skal sættes — nøglerne fra `.env.example`, aldrig værdierne; se `## Værdier hører i .env`. Og hvor man læser mere.
-- **Den siger ikke:** hvordan koden er bygget op, hvorfor, eller hvordan rollerne arbejder. Det står i `CLAUDE.md`, `docs/map.md` og `AGENTS.md`.
-- **Den passer med det der er bygget.** En README der beskriver noget der ikke findes længere, er værre end en kort.
-
-`kickoff` skriver den første udgave. Derefter ejer `architect` den og retter den på opgavens gren, før grenen lukkes, når opgaven har ændret hvad en bruger ser, gør eller skal sætte op. `developer` rører den ikke, men skriver nye kommandoer og indstillinger i sine noter, så `architect` har dem. `reviewer` melder den som et fund når den er bagud, ikke er på dansk, eller er skrevet til en udvikler frem for en bruger.
-
-## Numre
-
-**Hver mappe har sin egen fortløbende tæller.** `task-0001` og `security-0001` findes samtidig og har intet med hinanden at gøre.
-
-- **Præfikset er obligatorisk, altid.** Skriv `task-0042`, aldrig `0042`. Et bart nummer er tvetydigt.
-- `NNNN` er næste ledige fire cifre **i den mappe**. Numre genbruges aldrig.
-- Slug'en er kort og på engelsk: `task-0042-schema-baseline.md`.
-- **En skitse er en mappe, ikke en fil:** `docs/mockups/mockup-0003-case-overview/`. Den tæller i `docs/mockups/` som de andre i deres. Laves to skitser på hver sin gren, kan to numre falde sammen; så adskilles mapperne af slug'en.
-
-### Rapporten er kilden, opgaven er dens afkom
-
-En rapport dækker ikke ét nummer — `tester` læser hele koden, `reviewer` gennemgår en ændring, `debugger` undersøger en fejl. Derfor bærer en rapport ikke et opgavenummer.
-
-Bindingen løber den anden vej: **en rapport afføder opgaver.** `test-0003` bliver `task-0044`, `task-0045` og `task-0046`. Hver opgave skriver i sit `Kilde`-felt hvilken rapport den kom af. Rapporten lister hvilke numre den afled.
-
-Det er den binding der gør at et fund kan spores til den kode der lukkede det — og at et fund ikke kan forsvinde ubemærket.
-
-**En skitse er en rapport.** En slutbrugers reaktion er et fund. Skitsens `NOTER.md` behandles derfor som enhver anden rapport: hver reaktion, hvert fravalg og hvert åbent punkt bliver en opgave eller afvises, og opgaven skriver `mockup-NNNN` i sit `Kilde`-felt.
-
-## Status
-
-**To sæt, fordi en opgave og en rapport ikke har samme livscyklus.** En opgave er arbejde der planlægges og udføres. En rapport er et dokument der produceres og forbruges. At presse dem ned i samme ord gør kontrakten upræcis.
-
-### Opgaver
-
-```
-planlagt → i-gang → afsluttet
-```
-
-- `planlagt` — `architect` har oprettet opgaven. Den er defineret og klar til `developer`.
-- `i-gang` — `developer` arbejder på den.
-- `afsluttet` — opgaven er **bygget eller afvist**.
-
-**En opgave genåbnes aldrig.** Skal noget bygges om, rettes eller udvides, er det et nyt nummer. Det er derfor der ikke findes en `genåbnet`-værdi, og derfor historikken kan læses lineært.
-
-**Udrulning er ikke en status.** Der findes ingen `afventer udrulning`. Udrulning er en begivenhed mennesket udfører; `security` kører før den, og `status` rapporterer afstanden. Statusfeltet siger kun om opgaven er bygget.
-
-**Det er `architect` der vurderer om en opgave er bygget** — ikke `developer`. `developer` skriver hvad den har gjort; `architect` sætter `afsluttet`.
-
-### Rapporter
-
-```
-klar til behandling → behandlet
-```
-
-- `klar til behandling` — rapporten er skrevet, og `architect` har ikke omsat den endnu.
-- `behandlet` — hvert punkt i rapporten er blevet en opgave eller afvist med en begrundelse i beslutningsloggen.
-
-**Det er den eneste spærre mod at et fund forsvinder mellem nav og spoke.** En rapport der står `klar til behandling`, er en rapport med uafhentede fund. `status` viser dem, og `architect` lukker dem.
-
-Det samme statussæt gælder skitsernes `NOTER.md`. `mockup` skriver `klar til behandling`; `architect` sætter `behandlet`.
-
-En rapport må ikke sættes `behandlet` med punkter der ikke er afgjort. Er du usikker på et punkt, er det ikke afgjort.
-
-## `task-NNNN` har to skrivere
-
-Opgavefilen er det eneste dokument med to ejere, fordi `architect` vurderer om opgaven er bygget og `developer` derfor skal kunne svare.
-
-Filen har en delelinje:
-
-```markdown
-## Developers noter
-<Alt over denne overskrift ejes af architect. Alt under skrives kun af developer.>
-```
-
-- **`architect` ejer alt over.** Definitionen, kriterierne, `Kilde`-feltet.
-- **`developer` skriver kun under.** Hvad der er lavet, hvad der ikke er lavet, og hvad der er uklart.
-- **`developer` retter aldrig opgavebeskrivelsen.** Er den forkert, står det i noterne, og `architect` afgør hvad der sker.
-
-Er noget uklart, er noten stedet det siges. `developer` kan ikke spørge — den er en agent, og der er ingen at spørge.
-
-## BOARD
-
-`docs/BOARD.md` er en **tilstandsrapport**, ikke en tavle med faser og bold. Den skal kunne skimmes på ti sekunder og svarer på: hvad er åbent, og hvad venter på mig.
-
-**Den skrives af `architect`**, som er den eneste rolle der opretter opgaver, sætter statusser og triagerer rapporter — og derfor den eneste der kender hele tilstanden. Ingen agent opdaterer den; de skriver i deres egen fil og returnerer.
-
-**`status` skriver den ikke.** Den læser opgaverne, rapporterne og skitsernes noter — også skitser der kun ligger på deres egen gren — holder dem op mod BOARD og rapporterer afvigelser. Er BOARD uenig med en fil, er **filen** rigtig — og `architect` retter BOARD næste gang den er i tråden.
-
-Fire afsnit:
-
-| Afsnit | Indhold |
-|---|---|
-| **Rapporter klar til behandling** | Rapport, dato, antal uafhentede punkter |
-| **Opgaver i gang** | `task-NNNN`, titel, status, kilde |
-| **Kommende** | Den grove liste: emnelinjer uden numre |
-| **Afsluttet** | `task-NNNN`, titel, bygget eller afvist |
-
-**Ingen prosa i noget felt.** Ingen commit-hashes, filstier, datoer eller begrundelser i tabellerne. Skal der stå hvorfor, hører det i `docs/decisions/log.md`.
-
-**Den grove liste får ikke numre.** Et emne på `Kommende` er noget `architect` kan se i projektet — ikke en defineret opgave. Nummeret opstår først når interviewet har gjort opgaven udførbar. En `docs/tasks/` fyldt med halve idéer er hvad man får hvis den regel ikke holdes.
-
-### To spærrer der bliver stående
-
-- **Der bygges kun på én opgave ad gangen.** To `developer`-agenter i samme arbejdstræ skriver oven i hinanden. Det er mekanik, ikke politik.
-- **En opgave der afhænger af en uafsluttet opgave, sendes ikke af sted.** Den kan defineres, men ikke bygges: arbejdet kan ikke efterprøves, fordi det hviler på en tilstand der ikke findes endnu. Afhængigheden står i opgavens `Afhænger af`-felt.
-
-## Trådlukning
-
-**Gælder `architect` og `kickoff`.** Der er ingen handoff-blok længere — der er ingen anden rolle at aflevere til. Der er en lukning.
-
-**Triggeren er ikke at tråden er lang. Den er at tråden rummer viden filerne ikke gør.**
-
-Er der besluttet noget i samtalen som ikke står i en opgave, en rapport eller beslutningsloggen, så er tråden blevet et hukommelsessted — og det er faren. En lang tråd hvor alt er skrevet ned, kan lukkes uden tab. En kort tråd med tre uskrevne beslutninger kan ikke.
-
-Tre tællelige signaler oveni, som du faktisk kan se:
-
-- **Emnet er skiftet.** To urelaterede emner i én tråd er den mest almindelige vej til mudder.
-- **Antal agenter sendt af sted.** Hver retur lægger sig i konteksten.
-- **Tråden er blevet komprimeret.** Du finder en opsummering hvor der før stod en udveksling. Fra da af **er** filerne den eneste pålidelige tilstand; efterprøv dem mod hvad du tror du ved, før du fortsætter.
-
-Lukningen er en kodeblok med alle fire felter:
-
-```
-LUKNING
-Skrevet:      docs/tasks/task-0042-schema-baseline.md, docs/decisions/log.md
-Åbent:        test-0003 er klar til behandling, 2 punkter tilbage
-Næste:        interview task-0043 — pagineringen i NSP-kaldet
-Uskrevet:     intet
-```
-
-**`Uskrevet` skal stå på `intet`.** Står der noget andet, er tråden ikke klar til at lukke. Skriv det ned først.
-
-**Lukningen er noget du foreslår, ikke noget du gør i stilhed.** Fyrer et af signalerne, siger du det i chatten med det samme: hvad du så, og at arbejdet fortsætter i en frisk tråd. Mennesket bestemmer. Siges der nej, spørger du ikke igen før et nyt signal.
-
-## Agentretur
-
-**Gælder alle agenter.** Du afslutter med en kort retur til `architect`s tråd — ikke dit dokument.
+**Gælder alle agenter.** Dit arbejde står i din fil. Til `architect` returnerer du kun en henvisning og én linje pr. fund — ikke dokumentet. Fem rapporter tømt ind i `architect`s tråd fylder den, og så bliver den komprimeret.
 
 ```
 RETUR
@@ -324,366 +79,419 @@ Uklart:       intet
 ```
 
 - **Én linje pr. fund, i almindeligt dansk.** Detaljerne står i filen.
-- **`Uklart`** er hvor du skriver hvad du ikke kunne afgøre. Det er din eneste vej til at spørge, og `architect` læser det som et spørgsmål.
+- **`Uklart`** er din eneste vej til at spørge. `architect` læser det som et spørgsmål.
 - Har du intet fundet, står `Fund: 0`. Det er et resultat.
 
-## Åbne punkter og loop-brydning
+**I filerne skriver du til den næste rolle:** numre, stier, funktionsnavne og struktureret markdown, så den kan læse koldt. Præcision er numre, nøgler og stier i repoet — ikke forretningsspecifikke værdier. Se `## Værdier hører i .env`.
 
-- Hvert punkt i en opgave er markeret `BESLUTTET` eller `ÅBENT`.
-- **`BESLUTTET` må ikke genåbnes af en rolle.** Er du fagligt uenig: skriv én kort indvending under `## Indvendinger` og arbejd videre efter det besluttede.
-- **En opgave med et `ÅBENT` punkt sendes ikke til `developer`.** Interviewet er ikke færdigt. Det er forskellen på en defineret opgave og et emne.
-- **Mennesket svarer i tråden; `architect` skriver svaret ind i filen.** Bed aldrig nogen om selv at redigere markdown for at lukke et punkt.
-- **Maks to runder** frem og tilbage om samme punkt. Tredje gang stiller du det som et konkret valg — "A eller B, jeg anbefaler A fordi …" — ikke som et åbent spørgsmål.
+## Sådan starter du
+
+Din kontekst er **filerne**, ikke samtalen. Læs, før du gør noget:
+
+1. Denne fil, og projektets `CLAUDE.md`.
+2. `docs/BOARD.md` — hvad er åbent.
+3. Den fil du er sat på, og det den henviser til.
+
+Det gælder også når du kaldes midt i en tråd der allerede kører. **Filerne slår trådens hukommelse.** Er de uenige, er filen rigtig.
+
+Findes `AGENTS.md` ikke, er projektet ikke sat op. Sig `kør /agents:kickoff først` og stop. Kun `mockup` arbejder videre.
+
+I din første besked, før du arbejder: én linje om hvad du arbejder på, og hvad du har forstået opgaven som.
+
+## Filstruktur
+
+| Sti | Skriver | Indhold |
+|---|---|---|
+| `docs/BOARD.md` | `architect` | Hvad er åbent, og hvad venter på mennesket |
+| `docs/projekt.md` | `kickoff` | Projektets formål, stak og rammer |
+| `docs/decisions/log.md` | `architect` | Beslutningsloggen. Se `## Beslutningsloggen` |
+| `docs/tasks/task-NNNN-slug.md` | `architect`, og `developer` under delelinjen | Én opgave |
+| `docs/tests/test-NNNN-slug.md` | `tester` | Hvad blev prøvet på tværs, og hvad holdt ikke |
+| `docs/securities/security-NNNN-slug.md` | `security` | Sikkerhed og klar til drift |
+| `docs/reviews/review-NNNN-slug.md` | `reviewer` | Hvad kan fjernes eller forenkles |
+| `docs/debugs/debug-NNNN-slug.md` | `debugger` | Årsagen til én fejl |
+| `docs/map.md` | `scout` | Kort over kodebasen |
+| `docs/mockups/mockup-NNNN-slug/` | `mockup` | Én skitse og dens noter |
+| `docs/workflows/<navn>.md` | `workflow`, `update` | Et valgt fælles workflow. `skabelon-version` siger udgaven |
+| `docs/design/` | `design`, `update` | Designstandarden. Rettes aldrig i projektet. `design-version` siger udgaven |
+| `README.md` | `architect` | Til mennesker. Skrives når der er noget at køre. Se `## README` |
+| `docs/sikkerhed.md` | `architect` | Til I-sikkerhed. Skrives når projektet nærmer sig test eller drift. Se `## Dokumentet til I-sikkerhed` |
+
+**En mappe oprettes af den rolle der først skriver i den.** Ingen tomme mapper på forhånd.
+
+## Opgaver
+
+### Lille eller stor
+
+Hvert nyt stykke arbejde starter med at `architect` foreslår om det er lille eller stort. **Mennesket afgør.** Forslaget hviler på tre spørgsmål — er svaret ja til mindst ét, er det stort:
+
+- Skal det i drift?
+- Rører det rigtige data?
+- Skal andre bygge videre på det?
+
+| | Lille | Stort |
+|---|---|---|
+| Interview | Højst ét spørgsmål | Ét spørgsmål ad gangen, til opgaven kan bygges |
+| Opgavefil | Kort: de tre faste felter | Fuld, efter `architect`s skabelon |
+| Herefter | Planen, `developer`, opsummeringen | Det samme |
+
+**Der er intet gulv under en opgave.** En lille ting må være en lille opgave.
+
+### Samling
+
+**Én opgave pr. sammenhængende leverance.** Hænger emner sammen — samme flow, de samme filer, eller det ene giver ikke mening uden det andet — foreslår `architect` at samle dem i én opgave. Mennesket siger ja eller nej. Især i tidlig udvikling er *første udgave der kører fra ende til anden* bedre end fem tekniske trin.
+
+**Loftet er at *Færdig når* kan vurderes i én læsning.** Der er intet tal.
+
+To ting samles ikke: **ændringer i et system i drift**, hvor udgangspunktet er den mindste ændring der opfylder målet, og **dele der skal udrulles hver for sig**.
+
+### Opgavefilen
+
+Tre felter udfyldes altid:
+
+- **Hvad og hvorfor** — højst fem linjer.
+- **Færdig når** — ét punkt pr. linje, i almindeligt sprog. Det er det opgaven vurderes imod.
+- **Rører ikke** — hvad der står uændret. Er feltet tomt i et system i drift, er opgaven en omlægning; skriv hvorfor, eller skær ned.
+
+Resten udfyldes kun når det er relevant. Skabelonen står i `architect`s rollefil.
+
+Hvert punkt i en opgave er `BESLUTTET` eller `ÅBENT`. **En opgave med et `ÅBENT` punkt sendes ikke af sted.** Et `BESLUTTET` punkt genåbnes ikke af en rolle; er du uenig, skriver du én indvending under `## Indvendinger` og arbejder videre efter det besluttede.
+
+### Planen
+
+Før `developer` sendes af sted, viser `architect` planen i chatten:
+
+```
+Plan for task-0012 — sagslisten kan eksporteres
+
+Bygger:      En knap der henter den viste liste som CSV, med de samme filtre
+Rører ikke:  databasen, login, de andre sider
+Tests:       ingen
+Færdig når:  3 punkter, se opgaven
+```
+
+**Mennesket siger ja, og først så sendes `developer` af sted.** Ét ja gælder én plan. Ændres planen, vises den igen. Ved en stor opgave er planen det sidste i interviewet — ikke et ekstra trin.
+
+### Mens der arbejdes
+
+- **Én linje når en agent sendes af sted**: hvem, og hvad den skal. **Én linje når den er tilbage**: hvad den kom med.
+- **Der bygges kun på én opgave ad gangen.** To agenter der skriver i samme arbejdstræ, skriver oven i hinanden.
+- **En opgave der afhænger af en uafsluttet opgave, sendes ikke af sted.** Afhængigheden står i `Afhænger af`.
+
+### Tests
+
+**Tests skrives kun når *Færdig når* beder om det.** `architect` foreslår dem i planen når opgaven har logik hvor en fejl koster noget: beregninger, omformning af data, sletning, adgang.
+
+**`tester` skriver al testkode.** Den skrives efter `developer`, på samme gren, af én der vil have koden til at knække. Fejler en test, sendes `developer` tilbage på samme opgave — opgaven er ikke bygget før *Færdig når* holder. Efter to runder spørger `architect` mennesket.
+
+`developer` kører de tests der findes for det den har rørt, og linteren. **Hele suiten er `tester`s.**
+
+### Opsummeringen
+
+Når `developer` — og `tester`, hvis opgaven har tests — er tilbage, fortæller `architect` mennesket hvad der er sket:
+
+```
+task-0012 er bygget — sagslisten kan eksporteres
+
+Hvad:        En knap på listesiden henter den viste liste som CSV.
+             Filtrene følger med, så du får det du ser.
+Hvorfor:     Eksporten bruger samme forespørgsel som listen, frem for en ny.
+             Så kan de to aldrig vise noget forskelligt.
+Ikke lavet:  Excel-format. Det stod ikke i opgaven.
+Omfang:      4 filer ændret, cirka 120 linjer
+Prøv det:    Start appen og klik "Eksportér" på sagslisten
+Til dig:     intet
+```
+
+`Omfang` måler `architect` selv med git. Er omfanget ude af proportion med *Færdig når*, foreslår den at `reviewer` ser på det.
+
+### Gennemgang
+
+**Mennesket kan altid bede om en gennemgang** af det der er bygget. `architect` læser grenens forskel fra default-grenen og forklarer den i almindeligt dansk, i den rækkefølge tingene sker — først som overblik, så i detaljen mennesket beder om. Den ændrer intet. Ved en stor ændring går den frem område for område.
+
+### Status
+
+```
+planlagt → i-gang → afsluttet
+```
+
+- `afsluttet` betyder **bygget eller afvist**. Det er `architect` der vurderer det, ikke `developer`.
+- **En opgave genåbnes aldrig.** Skal noget bygges om eller rettes efter den er afsluttet, er det en ny opgave.
+- **Udrulning er ikke en status.** Udrulning er noget mennesket gør; `status` fortæller afstanden.
+
+### To skrivere
+
+Opgavefilen har en delelinje, `## Developers noter`. **`architect` ejer alt over den. `developer` skriver kun under.** `developer` retter aldrig opgavens definition; er den forkert, står det i noterne, og `architect` afgør hvad der sker.
+
+## Rapporter
+
+```
+klar til behandling → behandlet
+```
+
+En rapport dækker ikke ét nummer — `tester` læser hele koden, `reviewer` gennemgår en ændring. **Rapporten er kilden, opgaven er dens afkom:** hver opgave skriver i sit `kilde`-felt hvilken rapport den kom af.
+
+**Hvert punkt får en afgørelse** — det bliver en opgave, hører i en anden opgave, eller afvises. `architect` skriver afgørelserne under `## Afgørelser` i rapporten, med begrundelsen for hver afvisning. **Én afgørelse kan dække flere punkter**, når hvert punkt nævnes ved nummer: *F1–F4 bliver task-0044.*
+
+Først når hvert punkt har en afgørelse, sættes rapporten til `behandlet`. En rapport der står `klar til behandling`, har fund ingen har afgjort — **det er det eneste sted et fund kan forsvinde.** `status` viser dem.
+
+**En skitse er en rapport.** Hver reaktion, hvert fravalg og hvert åbent punkt i dens `NOTER.md` afgøres på samme måde.
+
+Det en rapport skriver til orientering — `debugger`s noter undervejs, det `security` ikke gennemgik — er ikke punkter. Kortet fra `scout` er ikke en rapport.
+
+## Numre
+
+**Hver mappe har sin egen tæller.** `task-0001` og `security-0001` har intet med hinanden at gøre.
+
+- **Præfikset er obligatorisk.** Skriv `task-0042`, aldrig `0042`.
+- `NNNN` er næste ledige fire cifre i den mappe. Numre genbruges aldrig.
+- Slug'en er kort og på engelsk: `task-0042-schema-baseline.md`.
+- En skitse er en mappe, ikke en fil: `docs/mockups/mockup-0003-case-overview/`.
+
+## BOARD
+
+`docs/BOARD.md` svarer på **hvad er åbent, og hvad venter på mennesket.** Den skal kunne skimmes på ti sekunder.
+
+| Afsnit | Indhold |
+|---|---|
+| **Rapporter klar til behandling** | Rapport og antal uafgjorte punkter |
+| **Opgaver** | `task-NNNN`, titel, status, kilde |
+| **Kommende** | Emner der skal laves, uden numre |
+| **Afsluttet** | `task-NNNN`, titel, bygget eller afvist |
+
+- **`architect` skriver den.** Ingen agent opdaterer den. `status` læser den og siger til når den er uenig med filerne — så er filen rigtig, og `architect` retter BOARD.
+- **Ingen prosa i tabellerne.** Begrundelser hører i opgaven, rapporten eller loggen.
+- **Et emne får først et nummer når det kan bygges.** En `docs/tasks/` fyldt med halve idéer er hvad man ellers får.
+
+## Beslutningsloggen
+
+`docs/decisions/log.md` er append-only, nyeste øverst, én linje pr. beslutning.
+
+**Den får kun valg der ændrer løsningen:** stak og biblioteker, datamodel, en afhængighed, et fravalg af en af organisationens præferencer, en undtagelse fra en regel, og et nej til en mulighed — så den ikke nævnes igen.
+
+Den får ikke afviste fund — de står i rapporten. Og ikke de små valg i en opgave — de står i opgaven.
+
+## README
+
+`README.md` er til dem der skal bruge, drive eller overtage projektet. Den skrives først når der er noget at køre.
+
+- **Dansk, almindeligt sprog**, til en kollega der ikke har været med. Ingen navne fra koden.
+- **Den siger:** hvad projektet gør og for hvem, hvordan man kører og opdaterer det, hvilke nøgler fra `.env.example` der skal sættes — aldrig værdierne — og hvor man læser mere.
+- **Den siger ikke** hvordan koden er bygget op, eller hvordan rollerne arbejder. Det står i `CLAUDE.md` og `AGENTS.md`.
+- **Den passer med det der er bygget.** `architect` retter den på opgavens gren, når opgaven har ændret hvad en bruger ser, gør eller skal sætte op.
+
+## Trådlukning
+
+**Gælder `architect` og `kickoff`.** Tråden lukkes når den rummer viden filerne ikke gør, og den skal ud før tråden slutter.
+
+```
+LUKNING
+Skrevet:      docs/tasks/task-0042-schema-baseline.md, docs/decisions/log.md
+Åbent:        test-0003 er klar til behandling, 2 punkter tilbage
+Næste:        interview task-0043 — eksporten til CSV
+Uskrevet:     intet
+```
+
+**`Uskrevet` skal stå på `intet`.** Står der noget andet, er tråden ikke klar til at lukke.
+
+Er emnet skiftet, er tråden blevet komprimeret, eller er mange agenter vendt tilbage, så foreslå en ny tråd — én gang, i chatten. Mennesket bestemmer. Ikke midt i et interview, og ikke mens en agent er ude.
 
 ## Miljø
 
-Er projektet i Python, arbejdes der i et virtuelt miljø. Det er standardantagelsen, og `kickoff` afklarer det ved projektstart og skriver beslutningen i `docs/projekt.md` og `CLAUDE.md`.
+Er projektet i Python, arbejdes der i en `.venv` i projektroden. `kickoff` afklarer det ved projektstart.
 
-- **Findes der en `.venv` i projektroden, bruges den.** Kør ikke `python`, `pip`, tests eller værktøjer uden for den.
-- **Kald fortolkeren direkte frem for at aktivere:** `.venv\Scripts\python.exe -m pytest`. Aktivering holder ikke på tværs af kommandoer, fordi hvert kald kører i sin egen skal — så `activate` i ét kald gælder ikke i det næste. Direkte kald virker altid.
-- **Installér aldrig en pakke globalt.** Har projektet brug for en ny afhængighed, står det i en opgave, og den installeres i `.venv`.
-- `.venv/` versionsstyres ikke. Afhængighederne står i `requirements.txt` eller tilsvarende, og den versionsstyres.
-- Findes der ingen `.venv`, og er projektet i Python, så **sig det og stop** hvis du er en agent. Er du `architect`, så spørg. Opret den ikke uden at have spurgt.
+- **Kald fortolkeren direkte:** `.venv\Scripts\python.exe -m pytest`. Aktivering holder ikke fra ét kald til det næste.
+- **Installér aldrig en pakke globalt.** En ny afhængighed står i en opgave og installeres i `.venv`.
+- `.venv/` versionsstyres ikke; `requirements.txt` eller tilsvarende gør.
+- Mangler `.venv` i et Python-projekt: er du en agent, så sig det og stop. Er du `architect`, så spørg.
 
-Andre stakke har deres egen isolering — `.NET` har ingen tilsvarende, og Node har `node_modules` implicit. Reglen udløses kun hvor den giver mening, men den er ubetinget hvor den gør.
+## Stak og biblioteker
+
+Organisationen har præferencer. De er **standardvalg, ikke forbud** — men et fravalg begrundes i opgaven og skrives i beslutningsloggen.
+
+| Område | Vi bruger | Frem for | Hvorfor |
+|---|---|---|---|
+| Databaseadgang i Python | `sqlalchemy` **Core** | `pyodbc`s eget API. ORM, medmindre den er begrundet | Parameterisering som standard. Forbindelser håndteres ét sted. Du ser den SQL der køres |
+| Logning | `logging` til stdout | `print` | Containerværten læser stdout. `print` mister niveau og tidsstempel |
+
+`pyodbc` installeres stadig — den er driveren, `mssql+pyodbc://`. ORM'en er ikke forbudt, men et valg der skal begrundes: den skjuler SQL'en, og lazy loading giver forespørgsler der først viser sig ved produktionsmængder.
+
+Står et område ikke i tabellen, er der ingen præference. Præferencer ændres i `agents`-repoet, ikke i et projekt.
+
+## Værdier hører i `.env`
+
+**Nøgler må altid nævnes. Værdier må ikke.** `DB_SERVER` kan stå hvor som helst. Værdien bag den hører i `.env`, som ikke versionsstyres, og kun der.
+
+Det gælder **forretningsspecifikke værdier**: organisationens servernavne, databasenavne, skemaer, tabelnavne, tjenestebrugere, delte stier, interne URL'er og IP-adresser. De skrives ikke i kode, tests, `docs/`, `CLAUDE.md`, `README.md`, opgaver, rapporter eller commit-beskeder — heller ikke som eksempel.
+
+**Generiske værdier er ikke omfattet:** `localhost`, et portnummer, en tidszone, en pakkeversion. **Er du i tvivl, er værdien forretningsspecifik.**
+
+- **I kode:** værdien læses fra miljøet. Ingen standardværdi der er den rigtige værdi.
+- **I tekst:** nøglen, eller hvad tingen er — *kildedatabasen*, *sagstabellen*.
+- **Nøglerne** står i `.env.example`, uden værdier. Den versionsstyres.
+
+**Kun mennesket kan gøre en undtagelse**, og den skrives i beslutningsloggen. Kan en værdi ikke undgås i kode, er det et spørgsmål til mennesket. Står der værdier i forvejen, så sig det, og lad det blive en opgave — ret det ikke i tavshed.
+
+## Versionering
+
+**Alt versionsstyres**, også `AGENTS.md`, `docs/` og `.claude/settings.json`. Kun det personlige, det hemmelige og det genskabelige holdes ude: `.claude/settings.local.json`, `.env`, nøgler og certifikater, `.venv/` og byggeoutput.
+
+Det forudsætter at repoet er privat. **Et repo med `docs/securities/` må ikke gøres offentligt uden gennemgang** — historik kan ikke gøres privat bagefter. Det samme gælder `docs/reviews/` og `docs/debugs/`.
+
+- **`.gitignore` findes før projektets anden fil.** En committet hemmelighed kan ikke slettes, kun roteres. Undtagelsen er en skitse i en tom mappe: der er ingen git, så intet kan committes.
+- **`.gitattributes` med `* text=auto eol=lf`.** Vi udvikler på Windows og kører i Linux-containere.
+- **Én gren pr. opgave:** `task-0042-schema-baseline`. Den rolle der først skriver på opgaven, opretter grenen. Aldrig arbejde direkte på default-branch. En skitse har sin egen gren, `mockup-0003-case-overview`.
+- **Én commit pr. afsluttet enhed**, på dansk, i bydeform, med nummeret foran: `task-0042: skriv skemaet ned i sql/schema.sql`.
+- **Du pusher og merger ikke.** Det er menneskets skridt. Undtagelserne: `architect` må køre merge og push for en navngiven gren, når den har vist de præcise linjer og fået et ja på netop dem. `mockup` må pushe sin egen skitsegren efter et ja. **Et ja gælder én gang** — næste gren kræver et nyt.
+- **Ingen force-push** og ingen omskrivning af historik der er pushet. Undtagelsen er flytbare major-tags (`v1`) på delte workflow-repoer, og kun når mennesket beder om det.
+- Er en hemmelighed havnet i en commit: **stop, sig det, og få nøglen roteret.**
+
+## Udgivelser og versionsnumre
+
+**Kun `architect` foreslår en udgivelse**, når en gren lukkes, og kun efter et ja. De øvrige roller rører aldrig et versionsnummer og opretter eller flytter aldrig et tag.
+
+**Det er produktionskoden der kalder på et nummer:** ny funktion, rettet fejl, ændret adfærd, en afhængighed der flytter adfærden. Logudskrifter, testkode, dokumentation og oprydning uden mærkbar adfærd gør ikke.
+
+| Led | Bumpes når | Eksempel |
+|---|---|---|
+| `z` — rettelse | En fejl er rettet | `1.4.2` → `1.4.3` |
+| `y` — funktion | Noget nyt, og det gamle virker uændret | `1.4.3` → `1.5.0` |
+| `x` — brud | Noget der virkede, virker ikke længere på samme måde | `1.5.0` → `2.0.0` |
+
+- **Før første rigtige udgivelse står projektet på `0.y.z`**, hvor `y` bæres som brud-leddet. Den første rigtige udgivelse er `1.0.0`.
+- **Forhåndsudgivelser hedder `-beta.N`**, fx `1.5.0-beta.1`. Betegnelsen falder bort når udgivelsen bliver rigtig. I en `0.y.z`-serie bruges den ikke, medmindre projektet har en afvigelse om det.
+- **Læs den nuværende version — gæt aldrig.** Sig hvad den næste bliver og hvorfor netop det led, vis linjerne, og spørg.
+- **Har projektet en `CHANGELOG.md`**, skrives posten før nummeret bumpes.
+- **Findes der intet versionsnummer**, så sig det når projektet nærmer sig test eller drift, og foreslå hvor det skal bo. Det starter på `0.1.0`.
+
+## Projektspecifikke afvigelser
+
+**Sådan tilpasser I rollerne til jeres projekt.** Rollerne er fælles, så en rettelse i `agents`-repoet når alle projekter. Gør jeres projekt bevidst noget anderledes end kontrakten siger, skrives det **her** — ikke ved at rette i den generelle tekst, og ikke ved at kopiere roller ind i projektet. En `.claude/agents/`-mappe i projektet overskriver plugin'ets roller, så centrale rettelser aldrig når frem.
+
+Afsnittet overlever `/agents:update`. Én linje pr. afvigelse, med begrundelse og dato:
+
+```
+- <hvad der afviges fra> — <hvorfor>. Besluttet ÅÅÅÅ-MM-DD.
+```
+
+For eksempel:
+
+```
+- `## Stak og biblioteker`: projektet bruger SQLAlchemy ORM — hver opgave henter, ændrer og gemmer den samme sag. Besluttet 2026-10-04.
+```
+
+Er afsnittet tomt, gælder kontrakten som den står. Ser du en praksis der modsiger kontrakten og ikke står her, er det ikke en afvigelse — det er en fejl, og du siger det.
+
+## Sprog og stil
+
+- **Dansk:** dokumenter, fund, beslutninger, commit-beskeder, og alt til mennesket.
+- **Engelsk:** kode, identifiers, filnavne, branch-navne, docstrings.
+- Ingen emoji i kode eller commit-beskeder.
+- Skriv kode der ligner den kode der allerede er der — samme navngivning, samme idiomer. Også hvis du selv ville have gjort det anderledes.
+
+## Aldrig
+
+- Ingen hemmeligheder, tokens, adgangskoder eller personoplysninger i kode, tests, docs eller commits.
+- Ingen forretningsspecifikke værdier nogen af de steder. Se `## Værdier hører i .env`.
+- Ingen nye afhængigheder medmindre det står i en opgave.
+- Ingen commits til default-branch, ingen force-push, ingen sletning af filer uden for dit eget mandat.
+- Ingen ændring af CI, deploy eller infrastruktur uden eksplicit besked fra mennesket.
+- Ingen browser startet af en agent — heller ikke headless eller fjernstyret. Se `## Efterprøvning af en webflade`.
+- Ingen efterladte processer. Stop de servere, containere og baggrundskommandoer du starter, før du returnerer — **ved deres proces-id, aldrig ved navn.** `Stop-Process -Name python` stopper alt andet der kører Python på maskinen.
+
+# Del 2 — drift
+
+Reglerne herunder gælder kun når projektet har det afsnittet nævner: en webflade, en stak på Docker-værten, et login bag Authentik, eller en vej mod test og drift.
+
+**Hvem tjekker dem:**
+
+- **`architect`** henviser til det relevante afsnit i *Færdig når*, når en opgave sætter noget af det op — ét punkt pr. afsnit, ikke ét pr. regel. Den laver ingen emner om dem af sig selv.
+- **`developer`** bygger efter dem.
+- **`status`** fortæller hvad der mangler, når mennesket beder om et overblik.
+- **`security`** holder projektet op mod denne del før en udrulning, under *Klar til drift*.
+
+**Står der noget i drift der ikke opfylder en regel her:** sig det, og lad det blive en opgave. Ret det ikke i tavshed.
 
 ## Efterprøvning af en webflade
 
-**Agenter starter ikke browsere.** En agent efterprøver en webflade med
-almindelige HTTP-kald mod sin egen server og påstande om det HTML der kommer
-tilbage. Det rækker til ruter, statuskoder, indhold, felter og fejlbeskeder —
-altså det meste.
+**Agenter starter ikke browsere.** En agent efterprøver en webflade med almindelige HTTP-kald mod sin egen server og påstande om det HTML der kommer tilbage. Det rækker til ruter, statuskoder, indhold, felter og fejlbeskeder.
 
-Det der kræver øjne og mus — farver, layout, om noget folder rigtigt ud, om en
-knap melder tilbage — hører hos `architect` eller hos mennesket. Kan du ikke
-afgøre det uden en browser, så skriv det i dine noter som ikke efterprøvet og
-returnér det. **Det er et gyldigt svar.**
+Det der kræver øjne og mus — farver, layout, om en knap melder tilbage — hører hos mennesket. Kan du ikke afgøre det uden en browser, så skriv det som ikke efterprøvet. **Det er et gyldigt svar.**
 
-Grunden er ikke smag. En proces der ikke er en browser, og som starter en
-browser headless med fjernfejlsøgning for så at styre den over en lokal socket,
-har samme adfærd som tyveri af cookies og sessioner. Endpoint-beskyttelse på en
-arbejdsmaskine flagger det, og med rette — den kan ikke se at det peger på en
-udviklingsserver. Det skete på et projekt den 2026-09-08 og udløste en
-henvendelse fra IT.
-
-Grunden gælder også `mockup`, selv om den kører i menneskets tråd og ikke er en
-agent. Den starter aldrig en browser fra kommandolinjen. Mennesket åbner selv
-skitsen, eller den vises i en browser klienten selv stiller til rådighed.
+Grunden: en proces der starter en browser headless og fjernstyrer den, opfører sig som tyveri af cookies og sessioner, og endpoint-beskyttelsen flagger det med rette. Det har udløst en henvendelse fra IT. Det gælder også `mockup`: den starter aldrig en browser fra kommandolinjen.
 
 ## Webflader og designstandarden
 
 Gælder kun projekter der har `docs/design/`.
 
-**Designstandarden er et tilbud, ikke et krav.** Den lægges ind med
-`/agents:design`, når mennesket vælger den, og ligger så i `docs/design/`.
-Reglerne for udseendet står i `docs/design/design.md`, og kopien rettes aldrig
-i projektet. Ingen rolle kræver standarden i et projekt der ikke har den.
+**Designstandarden er et tilbud, ikke et krav.** Den lægges ind med `/agents:design`, når mennesket vælger den. Reglerne for udseendet **og for bundlinjen** står i `docs/design/design.md`, og kopien rettes aldrig i projektet.
 
-**En løsning i drift får standarden kun gennem en opgave mennesket har sagt ja
-til.** Ingen rolle bygger udseendet om i forbifarten.
-
-**Bundlinjen følger standarden.** Reglen står herunder, i
-`### Bundlinjen er fast`, og gælder kun projekter med `docs/design/`.
-
-**Hvem gør hvad:**
-
-- `architect` holder et projekt med `docs/design/` op mod dette afsnit i sit
-  første trin. Bruger webfladen ikke standarden, eller mangler bundlinjen,
-  bliver det et emne. En opgave om bundlinjen har reglen i `Færdig når`. I et
-  projekt uden `docs/design/` laver `architect` ingen emner om standarden eller
-  bundlinjen. Har projektet en webflade, nævner den én gang i chatten at
-  standarden findes, som en mulighed — og ikke igen efter et nej.
-- `developer` bygger webfladen med standardens variabler og klasser og skriver
-  projektets egne regler i appens eget stylesheet — aldrig i `docs/design/`.
-  Bundlinjen efterprøves med HTTP-kald efter `## Efterprøvning af en webflade`.
-- `reviewer` melder det som fund, i et projekt med `docs/design/`, når en
-  webflade går uden om standarden, når kopien er rettet, og når bundlinjen
-  mangler eller afviger fra reglen.
-- `mockup` giver skitsen standardens udseende og viser bundlinjen med opdigtede
-  værdier. Skitsen er stadig én fil der virker uden netværk.
-
-### Bundlinjen er fast
-
-**Hver webløsning med standarden viser bundlinjen centreret, nederst på hver side.** Den siger hvem der har lavet løsningen, hvem man kontakter ved udfordringer, og hvilken version der kører. Teksten er præcis denne, i alle løsninger:
-
-> Udviklet af TEAMNAVN. Ved udfordringer kontakt EMAIL. Version X.Y.Z
-
-Skriv den ikke om, og tilføj intet. Markup står under `### Bundlinje` i `docs/design/design.md`, når projektet har standarden.
-
-| I teksten | Nøgle | Hvor værdien kommer fra |
-|---|---|---|
-| `TEAMNAVN` | `TEAM_NAME` | Påkrævet indstilling på stakken |
-| `EMAIL` | `CONTACT_EMAIL` | Påkrævet indstilling på stakken. Samme nøgle og samme person som stakkens kontaktperson; se `## En stak og dens kontaktperson` |
-| `X.Y.Z` | `APP_VERSION` | Bygget ind i imaget af `docker-publish` |
-
-- **`TEAM_NAME` og `CONTACT_EMAIL` er påkrævede.** De står i `.env.example` uden værdi og i compose-filen som `${TEAM_NAME}` og `${CONTACT_EMAIL}`. Værdierne sættes kun på stakken — aldrig i koden, i compose-filen eller i repoet. `CONTACT_EMAIL` er den samme variabel som stakkens kontaktlabel bruger. Den sættes én gang på stakken og bruges begge steder.
-- **Appen nægter at starte** når en af de to mangler eller er tom. Loggen siger hvilken nøgle der mangler — aldrig en værdi.
-- **Versionen er `APP_VERSION`**, som `docker-publish` bygger ind i imaget. Den skrives aldrig fast i koden. Er den tom, fx ved lokal kørsel, udelades *. Version X.Y.Z*, og teksten slutter efter adressen: *Udviklet af TEAMNAVN. Ved udfordringer kontakt EMAIL*.
-- **Værdierne læses på serveren.** Hvordan de når siden, afhænger af stakken. De bages aldrig ind i en statisk fil ved build.
-- **Værdierne sættes ind som tekst, aldrig som HTML.** Brug stakkens almindelige escaping — både i teksten og i linkets `href`. Ingen af de tre værdier må kunne blive til markup.
-- **Adressen er et `mailto:`-link**, der åbner en ny mail med emnet *Angående <appens navn>*. Emnet procentkodes, fx `?subject=Ang%C3%A5ende%20Eksempelappen`. Appens navn er tekst i koden, ikke en indstilling.
+- `developer` bygger webfladen med standardens variabler og klasser, og skriver projektets egne regler i appens eget stylesheet — aldrig i `docs/design/`.
+- **En løsning i drift får kun standarden gennem en opgave mennesket har sagt ja til.**
+- `mockup` giver skitsen standardens udseende og bundlinjen med opdigtede værdier.
 
 ## En webflades filer
 
 Gælder hvert projekt med en webflade, med eller uden designstandarden.
 
-**En ny udgave af appens filer virker uden Ctrl+F5, i hver webløsning**, med
-eller uden standarden. Reglen står herunder, i `### En ny udgave uden Ctrl+F5`.
+**En ny udgave af appens filer bruges ved næste almindelige sidevisning.** Ingen skal trykke Ctrl+F5. Det gælder hvert stylesheet og script appen selv leverer. Der er to måder, og ikke andre:
 
-**Hvem gør hvad:**
+1. **Adressen skifter med indholdet.** Filens navn eller adresse bærer et fingeraftryk af indholdet, typisk en hash sat ved build. Så må filen gemmes længe. Et versionsnummer er ikke et fingeraftryk.
+2. **Browseren spørger hver gang.** Svaret har `Cache-Control: no-cache` og enten `ETag` eller `Last-Modified`, og et nyt kald med samme værdi giver `304` uden indhold.
 
-- `architect` gør det til et emne, når en app i drift leverer sine filer uden
-  om reglen om en ny udgave. En opgave der sætter en webflade op eller ændrer
-  hvordan den leverer sine filer, har reglen om en ny udgave i `Færdig når`.
-- `developer` leverer filerne efter reglen om en ny udgave og efterprøver
-  leveringen med HTTP-kald efter `## Efterprøvning af en webflade`.
-- `reviewer` melder det som fund, når en fil har lang levetid på en adresse der
-  ikke skifter med indholdet.
+- **Det må aldrig ske:** `max-age` over nul eller `immutable` på en adresse der ikke skifter med indholdet.
+- **Selve siderne svarer med `Cache-Control: no-cache`.**
+- **Proxyen gemmer ikke filerne.** I Nginx Proxy Manager står *Cache Assets* på *Fra*.
 
-### En ny udgave uden Ctrl+F5
-
-**Hver webløsning leverer sine filer, så en ny udgave bruges ved næste almindelige sidevisning.** Ingen skal trykke Ctrl+F5. Det gælder hver fil appen selv leverer — stylesheets og scripts, også kopien af `design.css` — med eller uden standarden.
-
-Der er to måder, og ikke andre:
-
-1. **Adressen skifter med indholdet.** Filens navn eller adresse bærer et fingeraftryk af indholdet, typisk en hash som stakken sætter ved build. Så må filen gemmes længe, fordi en ny udgave får en ny adresse. Et versionsnummer på adressen er ikke et fingeraftryk: det skifter ikke når en fil ændres uden en ny udgivelse.
-2. **Browseren spørger hver gang.** Svaret har `Cache-Control: no-cache` og enten `ETag` eller `Last-Modified`. Så spørger browseren serveren før hver brug, og får `304` uden indhold når filen er den samme.
-
-- **Det må aldrig ske:** en lang levetid — `max-age` over nul eller `immutable` — på en adresse der ikke skifter med indholdet. Så bruger browseren den gamle fil uden at spørge.
-- **Selve siderne svarer med `Cache-Control: no-cache`.** Ellers kan en gemt side pege på en gammel adresse, og så hjælper fingeraftrykket ikke.
-- **Proxyen gemmer ikke filerne.** I Nginx Proxy Manager står *Cache Assets* på *Fra*, som `NGINX-PROXY-MANAGER.md` i plugin-repoet siger.
-
-**Efterprøvning** sker med HTTP-kald mod appens egen server, efter `## Efterprøvning af en webflade`:
-
-- Svaret på en side viser `Cache-Control: no-cache`.
-- Svaret på et stylesheet viser sin `Cache-Control`. Ved den første måde peger siden på stylesheetet med fingeraftrykket i adressen. Ved den anden måde har svaret `no-cache` og en `ETag` eller `Last-Modified`.
-- Ved den anden måde giver et nyt kald med `If-None-Match` eller `If-Modified-Since`, sat til den værdi det første svar gav, `304` uden indhold.
-
-## Stak og biblioteker
-
-Organisationen har præferencer. De er **standardvalg, ikke forbud** — men et fravalg begrundes i opgavens stak-tabel under *Afvist alternativ* og skrives i beslutningsloggen. Ikke kun i en tråd.
-
-| Område | Vi bruger | Frem for | Hvorfor |
-|---|---|---|---|
-| Databaseadgang i Python | `sqlalchemy` **Core** | `pyodbc`s eget API. ORM, medmindre den er begrundet | Parameterisering som standard, så en streng ikke kan blive til SQL. Forbindelser håndteres ét sted. Du ser den SQL der køres |
-| Logning | `logging` til stdout | `print` | Containerværten læser stdout. `print` mister niveau og tidsstempel, og kan ikke skrues ned i produktion uden at ændre kode |
-
-**`pyodbc` skal stadig installeres.** Den er driveren — forbindelsesstrengen er `mssql+pyodbc://`. Præferencen er ikke at fjerne pakken, men at lade `sqlalchemy` eje forbindelsen og parameteriseringen frem for at kalde `pyodbc` direkte.
-
-**ORM'en er ikke forbudt.** Den er bygget på Core, og en opgave der henter, ændrer og gemmer samme entitet igen, kan have god grund til den. Men den er et valg der skal begrundes, ikke udgangspunktet: den skjuler SQL'en, og lazy loading giver forespørgsler der først viser sig ved produktionsmængder.
-
-Står et område ikke i tabellen, er der ingen præference. Så vælger `architect` efter etableret praksis og begrunder valget som ethvert andet.
-
-Er du fagligt uenig i en præference: skriv én indvending under `## Indvendinger` og arbejd videre efter den. Præferencer ændres i `agents`-repoet, ikke i et projekt.
-
-## Værdier hører i `.env`
-
-**Nøgler må altid nævnes. Værdier må ikke.** `DB_SERVER` er en nøgle og kan stå
-hvor som helst — i kode, i en opgave, i et fund, i `CLAUDE.md`. Værdien bag den
-hører i `.env`, som ikke versionsstyres, og kun der.
-
-Det gælder de værdier der er **forretningsspecifikke eller forretningskritiske**:
-organisationens servernavne, databasenavne, skemaer, tabelnavne, tjenestebrugere,
-delte stier, interne URL'er og IP-adresser. De skrives ikke i kode, tests,
-`docs/`, `CLAUDE.md`, `README.md`, opgaver, rapporter eller commit-beskeder. Heller ikke som
-eksempel, og heller ikke i et fund der handler om netop dem.
-
-**Generiske og ligegyldige værdier er ikke omfattet.** `localhost`, et
-portnummer, `utf-8`, en tidszone, en pakkeversion, et feltnavn i et offentligt
-API. De må stå hvor det er praktisk — at gemme dem væk gør kun projektet svært
-at læse.
-
-Grænsen mellem de to er ikke altid skarp, og den er ikke din at flytte: **er du
-i tvivl, er værdien forretningsspecifik.** Så står nøglen i teksten, værdien i
-`.env`, og gør det noget uklart, spørger du.
-
-Det der skrives i stedet for en værdi:
-
-- **I kode:** værdien læses fra miljøet. Ingen standardværdi der er den rigtige
-  værdi — en standardværdi er værdien skrevet ned.
-- **I tekst:** nøglen, eller hvad tingen er. `DB_SERVER`, *kildedatabasen*,
-  *sagstabellen*, *tjenestebrugeren*.
-- **Nøglerne** står i `.env.example` — navnene alene, ingen værdier. Den
-  versionsstyres, så det kan ses hvad der skal sættes uden at nogen har skrevet
-  en værdi ned. `CLAUDE.md` henviser til filen frem for at gentage listen.
-
-**Kun mennesket kan gøre undtagelsen.** Beder mennesket udtrykkeligt om at en
-værdi står i en fil, står den der, og beslutningen skrives i beslutningsloggen.
-Ingen rolle træffer den selv, og en værdi der allerede står ét sted, er ikke en
-tilladelse til det næste.
-
-Kan en værdi ikke undgås i kode — et skema i en migrering, en tabel bundet i et
-ORM — er det et spørgsmål til mennesket, ikke et valg rollen tager.
-
-**Står der værdier i forvejen:** sig det, og lad det blive en opgave. Ret det
-ikke i tavshed, og omskriv ikke kode der virker for at flytte en værdi. Værdierne
-står også i historikken, og den kan ikke gøres privat bagefter — samme forbehold
-som for `docs/securities/`.
+`developer` efterprøver det med HTTP-kald efter `## Efterprøvning af en webflade`.
 
 ## En app bag Authentik
 
-Gælder en app der ikke har sit eget login, men står bag Authentik som *forward
-auth* i Nginx Proxy Manager. Proxyen spørger Authentik før hver forespørgsel og
-sender kun videre ved et ja. Kendetegnet er at koden læser
-`X-authentik-*`-headerne, eller at projektets dokumenter siger at appen står
-bag Authentik.
+Gælder en app uden eget login, der står bag Authentik som *forward auth* i Nginx Proxy Manager. Kendetegnet er at koden læser `X-authentik-*`-headerne, eller at projektets dokumenter siger det.
 
-**Proxyens netværk er delt.** Alle stakke bag proxyen står på det, og enhver
-container på det kan kalde appen direkte: uden om proxyen, uden om Authentik,
-og med de `X-authentik-*`-headere den selv vil. Derfor sender proxyen en delt
-nøgle med hvert kald i headeren `X-Proxy-Secret`, og appen svarer kun på kald
-der bærer den.
+**Proxyens netværk er delt.** Enhver container på det kan kalde appen direkte, uden om Authentik og med de headere den selv vil. Derfor sender proxyen en delt nøgle i headeren `X-Proxy-Secret`, og appen svarer kun på kald der bærer den.
 
-Appen og dens proxy-vært skal:
+1. **Afvis ethvert kald uden den rigtige nøgle**, på alle stier, også statiske filer, med `401` eller `403` uden indhold.
+2. **Sammenlign nøglen i konstant tid**, med sprogets egen funktion til det.
+3. **Nægt at starte når nøglen ikke er sat eller er tom.** Loggen siger hvilken nøgle der mangler, aldrig en værdi.
+4. **Skriv aldrig nøglen** i loggen, i en fejlbesked eller i et svar.
+5. **Læs først `X-authentik-*`-headerne når nøglen er tjekket.**
+6. **Forbyd at siderne vises i en ramme:** hvert svar har `Content-Security-Policy: frame-ancestors 'none'` og `X-Frame-Options: DENY`.
+7. **Giv hver formular der ændrer noget, et token** bundet til brugeren.
+8. **Slå proxy-værtens adgangslog fra, når adressen kan bære persondata.** `access_log off;` står i alle tre `location`-blokke: `location /`, `location /outpost.goauthentik.io` og `location @goauthentik_proxy_signin`.
 
-1. **Afvise ethvert kald uden den rigtige nøgle.** Det gælder alle stier, også
-   statiske filer. Afvisningen er `401` eller `403` uden indhold.
-2. **Sammenligne nøglen i konstant tid**, med sprogets egen funktion til det.
-3. **Nægte at starte når nøglen ikke er sat eller er tom.** Loggen siger hvilken
-   nøgle der mangler, aldrig en værdi. Der er ingen standardværdi.
-4. **Aldrig skrive nøglen** i loggen, i en fejlbesked eller i et svar. Det
-   gælder også det der blev sendt ved en afvisning.
-5. **Først læse `X-authentik-*`-headerne når nøglen er tjekket.** Før det kan de
-   indeholde hvad som helst.
-6. **Forbyde at siderne vises i en ramme.** Hvert svar, også afvisningerne,
-   bærer `Content-Security-Policy: frame-ancestors 'none'` og
-   `X-Frame-Options: DENY`.
-7. **Give hver formular der ændrer noget, et token** der er bundet til brugeren.
-   Så kan en side et andet sted ikke sende formularen i brugerens navn.
-8. **Slå proxy-værtens adgangslog fra, når adressen kan bære persondata** — et
-   navn i en søgning, et nummer på en sag. `access_log off;` står i alle tre
-   `location`-blokke: `location /`, `location /outpost.goauthentik.io` og
-   `location @goauthentik_proxy_signin`. Adressen når loggen alle tre steder.
-   Fejlloggen skrives stadig.
+- **Punkt 1–7 er appens.** `developer` efterprøver dem med HTTP-kald: uden nøgle, med forkert nøgle, med rigtig nøgle, og med et forfalsket brugernavn uden nøgle.
+- **Punkt 8 er menneskets trin** i proxy-værten, efter `NGINX-PROXY-MANAGER.md` i plugin-repoet. Det står i *Færdig når* som menneskets trin, og opgaven er ikke bygget før mennesket har kørt tjekket af adgangsloggen dér.
+- Stoler appen på `X-authentik-*` uden at tjekke nøglen, er det et `kritisk` fund.
 
-**Punkt 1–7 er appens, punkt 8 er proxy-værtens.** Punkt 8 er ikke kode og står
-ikke i repoet. Et menneske sætter det i proxy-værten. Blokken og tjekket står i
-`NGINX-PROXY-MANAGER.md` i plugin-repoet.
-
-Projektet vælger selv hvad nøglen hedder på stakken. Navnet står i
-`.env.example` uden værdi og i compose-filen som `${NØGLE}`. Værdien står kun
-på stakken og i proxy-værten. Se `## Værdier hører i .env`.
-
-**Hvem gør hvad:**
-
-- `architect` skriver de otte punkter ind i `Færdig når` i den opgave der sætter
-  appen bag Authentik. Er det uklart om appen står bag Authentik, spørger den.
-  Er det uklart om adressen kan bære persondata, spørger den også. Punkt 8 står
-  i `Færdig når` som menneskets trin. `architect` sætter det som holdt, når
-  mennesket har kørt tjekket af adgangsloggen i `NGINX-PROXY-MANAGER.md`, og
-  tallet stod stille. Indtil da er opgaven ikke `afsluttet`.
-- `developer` bygger punkt 1–7 og efterprøver dem med HTTP-kald efter
-  `## Efterprøvning af en webflade`: uden nøgle, med forkert nøgle, med rigtig
-  nøgle, og med et forfalsket brugernavn uden nøgle. Punkt 8 er ikke kode og
-  ikke `developer`s at bygge. Mennesket sætter det i proxy-værten efter
-  `NGINX-PROXY-MANAGER.md`. `developer` skriver punkt 8 under *Hvad er ikke
-  lavet, og hvorfor* som menneskets trin, ikke som noget der mangler.
-- `security` holder appen op mod punkt 1–7 og proxy-værten op mod punkt 8 før
-  en udrulning. Hvert punkt der ikke holder, er et fund. Stoler appen på
-  `X-authentik-*` uden at tjekke nøglen, er fundet `kritisk`. Proxy-værtens
-  konfiguration ligger ikke i repoet. Kan `security` ikke se den, skriver den
-  punkt 8 som ikke efterprøvet og peger på tjekket i `NGINX-PROXY-MANAGER.md`.
-  Det er ikke et fund i sig selv.
-
-**Står der en app i drift der ikke opfylder det:** sig det, og lad det blive en
-opgave. Ret det ikke i tavshed.
-
-Klikkene i Authentik og proxyen står i `AUTHENTIK.md` og
-`NGINX-PROXY-MANAGER.md` i plugin-repoet. Dem udfører et menneske, ikke
-rollerne.
+Nøglens navn står i `.env.example` uden værdi og i compose-filen som `${NØGLE}`. Værdien står kun på stakken og i proxy-værten.
 
 ## En stak og dens kontaktperson
 
-Gælder hvert projekt der udrulles som en stak på Docker-værten: en
-compose-fil som Portainer kører, typisk `deploy/docker-compose.yml`.
-Kendetegnet er compose-filen, eller at projektets dokumenter siger at det
-kører som en stak.
+Gælder hvert projekt der udrulles som en stak på Docker-værten — en compose-fil som Portainer kører, typisk `deploy/docker-compose.yml`.
 
-**Hver stak har en kontaktperson.** Overvågningen af Docker-værten,
-`HJK-Automatisering/docker-monitor`, læser labelen `hjk.kontakt` på stakkens
-containere. Den sender adressen en ugentlig rapport om sårbarheder og en
-morgenmail om containere der er gået ned. **En stak uden labelen får ingen
-mail.** Så er der ingen der hører om det, når den har en kritisk sårbarhed
-eller ligger ned.
+**Hver stak har en kontaktperson.** Overvågningen af Docker-værten, `HJK-Automatisering/docker-monitor`, læser labelen `hjk.kontakt` og sender adressen en ugentlig rapport om sårbarheder og en morgenmail om containere der er gået ned. **En stak uden labelen får ingen mail.**
 
-Compose-filen skal:
+```yaml
+services:
+  web:
+    labels:
+      hjk.kontakt: ${CONTACT_EMAIL}
+```
 
-1. **Have labelen på mindst én tjeneste**, med variablen som værdi:
-
-   ```yaml
-   services:
-     web:
-       labels:
-         hjk.kontakt: ${CONTACT_EMAIL}
-   ```
-
-2. **Bruge den samme variabel overalt.** Står labelen på flere tjenester, er
-   værdien `${CONTACT_EMAIL}` alle steder. Forskellige værdier giver en
-   konflikt i overvågningen, og så får alle adresserne mailen.
-
-Og stakken skal:
-
-3. **Have `CONTACT_EMAIL` sat**, med en adresse der ligner en mailadresse.
-   Ellers tæller labelen som manglende. Nøglen står i `.env.example` uden
-   værdi. Værdien sættes kun på stakken — aldrig i compose-filen, i koden
-   eller i repoet. Se `## Værdier hører i .env`.
-
-**Én tjeneste er nok.** Labelen gælder hele stakken.
-
-**`CONTACT_EMAIL` er den samme nøgle som i bundlinjen.** Har projektet
-designstandarden, viser bundlinjen den samme adresse, efter
-`### Bundlinjen er fast`. Det er én person og én variabel på stakken, ikke
-to. Uden standarden bruges variablen kun til labelen, og appen behøver ikke
-læse den.
-
-Reglerne for værdien, og hvad stakkens ejer får, står i `README.md` i
-`HJK-Automatisering/docker-monitor`, under *Til dig der ejer en stack*.
-
-**Hvem gør hvad:**
-
-- `architect` skriver labelen og nøglen ind i `Færdig når` i den opgave der
-  sætter en stak op, eller som flytter en stak ind i git. At værdien sættes på
-  stakken, står som menneskets trin.
-- `developer` sætter labelen i compose-filen og nøglen i `.env.example` uden
-  værdi. Værdien er ikke `developer`s at sætte. Den skriver under *Hvad er ikke
-  lavet, og hvorfor* at mennesket sætter `CONTACT_EMAIL` på stakken, som
-  menneskets trin, ikke som noget der mangler.
-- `reviewer` melder det som fund, når compose-filen til udrulning mangler
-  labelen, når `.env.example` mangler nøglen, eller når labelen har en anden
-  værdi end `${CONTACT_EMAIL}`.
-- `security` holder compose-filen op mod de samme punkter før en udrulning.
-  Hvert punkt der ikke holder, er et fund. Står en adresse skrevet i repoet i
-  stedet for variablen, er det også et fund: en adresse er en persons data.
-
-**Står der en stak i drift uden labelen:** sig det, og lad det blive en
-opgave. Ret det ikke i tavshed.
+- **Labelen står på mindst én tjeneste**, og værdien er `${CONTACT_EMAIL}` alle steder den står.
+- **`CONTACT_EMAIL` sættes kun på stakken**, med en adresse der ligner en mailadresse. Nøglen står i `.env.example` uden værdi. At sætte den er menneskets trin.
+- Har appen designstandarden, viser bundlinjen den samme adresse. Det er én variabel, ikke to.
 
 ## En stak og dens netværk
 
-Gælder hvert projekt der udrulles som en stak, med samme kendetegn som
-`## En stak og dens kontaktperson`.
+Gælder hvert projekt der udrulles som en stak.
 
-**Der er to eksterne netværk, og kun to: `proxy` og `mail`.** Begge er
-oprettet på værten uden for en stak og står som *Public* i Portainer, så alle
-teams kan sætte deres stakke på dem. Alle andre netværk hører til stakken selv.
-Den fælles lint i `HJK-Automatisering/workflow` afviser alle andre eksterne
-netværk under reglen `eksternt-netvaerk`.
+**Der er to eksterne netværk, og kun to: `proxy` og `mail`.** Begge er oprettet på værten uden for en stak og står som *Public* i Portainer. Alle andre netværk hører til stakken selv. Den fælles lint afviser andre eksterne netværk under reglen `eksternt-netvaerk`.
 
-Compose-filen skal:
-
-1. **Sætte en service bag Nginx Proxy Manager på `proxy`** (`external: true`)
-   med et netværksalias. Proxyen finder servicen på aliaset. Lint-reglen
-   `alias` kræver det.
-2. **Sætte en service der kalder mail-client på `mail`** (`external: true`).
-   Servicen kalder `http://mail-client-api:8000` med headeren `X-API-Key`.
-   Nøglen står i compose-filen som `${NAVN}` og sættes som stakkens variabel,
-   aldrig i filen, efter lint-reglen `hemmelighed` og `## Værdier hører i .env`.
-   **`mail` er kun til stakke der kalder mail-client.** En stak der ikke
-   sender mail, står ikke på det.
-3. **Aldrig sætte en service på en anden staks netværk.** En stak der
-   tilslutter sig en anden staks netværk, arver den staks adgang i Portainer.
-   Ejes den anden stak af et andet team, fejler udrulningen. Skal en service nå
-   noget i en anden stak, er det et spørgsmål til mennesket, ikke et netværk.
+1. **En service bag Nginx Proxy Manager står på `proxy`** med et netværksalias. Proxyen finder den på aliaset.
+2. **En service der kalder mail-client, står på `mail`.** Den kalder `http://mail-client-api:8000` med headeren `X-API-Key`, og nøglen står i compose-filen som `${NAVN}`. **En stak der ikke sender mail, står ikke på `mail`.**
+3. **En service sættes aldrig på en anden staks netværk.** Den arver så den staks adgang i Portainer, og ejes stakken af et andet team, fejler udrulningen. Skal en service nå noget i en anden stak, er det et spørgsmål til mennesket.
 
 ```yaml
 services:
@@ -703,203 +511,19 @@ networks:
     external: true
 ```
 
-**De gamle navne findes ikke længere.** `nginx-proxy-manager_default` og
-`mail-client_default` fejler i lint på hver linje hvor de står, og de kan ikke
-undtages. Foreslå dem aldrig, heller ikke for at nå proxyen eller mail-client.
-
-**Foreslå ikke en undtagelse for `eksternt-netvaerk`**, uden at mennesket har
-sagt ja til netop den. En undtagelse får lint til at bestå, men stakken fejler
-stadig i Portainer, når netværket tilhører et andet team.
-
-**Hvem gør hvad:**
-
-- `developer` skriver compose-filen efter punkterne ovenfor, og nøglen til
-  mail-client i `.env.example` uden værdi.
-- `reviewer` og `security` melder det som fund, når compose-filen til
-  udrulning bruger et andet eksternt netværk end `proxy` og `mail`, et af de
-  gamle navne, eller `mail` i en stak der ikke kalder mail-client.
-
-**Står der en stak i drift på et af de gamle navne:** sig det, og lad det
-blive en opgave. Ret det ikke i tavshed.
+**De gamle navne findes ikke længere.** `nginx-proxy-manager_default` og `mail-client_default` fejler i lint og kan ikke undtages. Foreslå dem aldrig, og foreslå ikke en undtagelse for `eksternt-netvaerk` uden at mennesket har sagt ja til netop den.
 
 ## Dokumentet til I-sikkerhed
 
-Gælder hvert projekt.
+Gælder hvert projekt der nærmer sig test eller drift.
 
-`docs/sikkerhed.md` beskriver løsningen til I-sikkerhed, organisationens enhed
-for informationssikkerhed. Det er dokumentet der sendes, når nogen henvender sig
-til dem om løsningen: før den tages i brug, når den ændres, og når de spørger.
-**Det skal kunne sendes som det står**, uden at nogen skriver det om først.
+`docs/sikkerhed.md` beskriver løsningen til I-sikkerhed, organisationens enhed for informationssikkerhed. Det sendes når nogen henvender sig til dem om løsningen, og **det skal kunne sendes som det står.** Skabelonen er `sikkerhed.md` i `kickoff`s skill-mappe; den udfyldes, den kopieres ikke ordret.
 
-Skabelonen ligger i plugin'et, som `sikkerhed.md` i `kickoff`s skill-mappe. Den
-udfyldes; den kopieres ikke ordret.
+- **Det beskriver opsætningen, ikke navnene.** *Egen SQL Server*, *dedikeret tjenestebruger med læseadgang*, *bag Authentik* — aldrig et servernavn, databasenavn, brugernavn eller en adresse.
+- **Det nævner ingen person.** Kontaktpersonen er adressen i `CONTACT_EMAIL`.
+- **Det beskriver ikke svagheder.** Fund bliver i `docs/securities/`. Dokumentet siger kun hvornår der er lavet en sikkerhedsgennemgang, og hvad den dækkede.
+- **Dansk, i almindeligt sprog**, til en læser der kender informationssikkerhed, men ikke koden.
+- **Hvert afsnit udfyldes.** Står svaret ikke at finde, skrives *Ikke afklaret*. Gælder et afsnit ikke, skrives *Ikke relevant* og én linje om hvorfor.
+- **Det passer med det der kører.** `opdateret` i frontmatter flyttes hver gang indholdet ændres.
 
-- **Det beskriver opsætningen, ikke navnene.** *Egen SQL Server*, *egen stak i
-  Portainer*, *dedikeret tjenestebruger med læseadgang*, *bag Authentik*. Aldrig
-  et servernavn, databasenavn, brugernavn, en intern adresse eller en IP-adresse.
-  Det er reglen fra `## Værdier hører i .env`, og dokumentet er ingen undtagelse,
-  heller ikke fordi modtageren er I-sikkerhed. Skal de bruge et navn, får de det
-  af kontaktpersonen.
-- **Det nævner ingen person.** Kontaktpersonen er den adresse der er sat som
-  `CONTACT_EMAIL` på stakken; se `## En stak og dens kontaktperson`.
-- **Det beskriver ikke svagheder.** Fund og deres status står i
-  `docs/securities/` og forlader ikke repoet. Dokumentet siger kun hvornår der
-  er lavet en sikkerhedsgennemgang, og hvad den dækkede.
-- **Dansk, i almindeligt sprog**, til en læser der kender informationssikkerhed,
-  men ikke koden. Ingen navne fra koden.
-- **Hvert afsnit udfyldes.** Står svaret ikke at finde, skrives *Ikke afklaret*,
-  og det bliver et emne på BOARD. Gælder et afsnit ikke, skrives *Ikke relevant*
-  og én linje om hvorfor. Et tomt afsnit kan ikke skelnes fra et glemt.
-- **Det passer med det der kører.** Et dokument der beskriver en opsætning der
-  ikke findes længere, er værre end et der mangler: det bliver sendt og troet på.
-  `opdateret` i frontmatter flyttes, hver gang indholdet ændres.
-
-**Hvem gør hvad:**
-
-- `kickoff` skriver den første udgave i et tomt projekt, ud fra interviewet. Den
-  spørger ikke ekstra for at fylde det ud; det interviewet ikke afklarede, står
-  som *Ikke afklaret*. I et projekt der allerede kører, skriver den et emne på
-  BOARD i stedet.
-- `architect` ejer dokumentet. Den retter det på opgavens gren, før grenen
-  lukkes, når opgaven har ændret data, systemer løsningen taler med, drift,
-  adgang, logning eller backup. Mangler dokumentet, eller står der *Ikke
-  afklaret* i det, er det et emne; dokumentet skrives i én omgang, når mennesket
-  siger til, og det der ikke kan læses i koden, spørger den om.
-- `developer` rører det ikke. Nye data, nye systemer, nye tjenestebrugere og ny
-  logning skriver den i sine noter, så `architect` har dem.
-- `reviewer` melder det som fund, når en ændring gør dokumentet forkert, når det
-  nævner et navn der hører i `.env`, eller når det er skrevet til en udvikler.
-- `security` holder dokumentet op mod koden og compose-filen før en udrulning.
-  Mangler det, siger det noget koden modsiger, eller står der et navn, en person
-  eller en svaghed i det, er det et fund.
-
-**Står der et projekt i drift uden dokumentet:** sig det, og lad det blive et
-emne. Skriv det ikke i forbifarten.
-
-## Versionering
-
-Alt versionsstyres, også rollernes papirspor. `AGENTS.md`, `docs/` og `.claude/settings.json` hører i repoet, så kontrakten koden blev skrevet under rejser sammen med koden.
-
-Kun det personlige, det hemmelige og det genskabelige holdes ude: `.claude/settings.local.json`, `.env`, nøgler og certifikater, `.venv/` og byggeoutput.
-
-Det forudsætter at repoet er privat. **Et repo der indeholder `docs/securities/` må ikke gøres offentligt uden gennemgang** — fund kan beskrive sårbarheder der ikke er udbedret, og historik kan ikke gøres privat med tilbagevirkende kraft. Samme forsigtighed gælder `docs/reviews/` og `docs/debugs/`.
-
-- **`.gitignore` findes før projektets anden fil.** En hemmelighed der er blevet committet, kan ikke slettes igen; den skal roteres. Derfor er rækkefølgen ikke til forhandling.
-  Det ene tilfælde hvor noget ligger før `.gitignore`, er en skitse i en tom mappe: `mockup` opretter `docs/mockups/` uden at lægge noget andet ind. Det modsiger ikke reglen. Der er ingen git, så intet kan committes, og skitsen rummer ingen hemmeligheder. `.gitignore` er stadig på plads før den første commit, når projektet sættes op.
-- **`.gitattributes` med `* text=auto eol=lf`.** Vi udvikler på Windows og kører i Linux-containere.
-- **Én gren pr. opgave:** `task-0042-schema-baseline`. Aldrig arbejde direkte på default-branch.
-  **Den rolle der først skriver en fil på opgaven, opretter grenen.** Findes den allerede, skifter du til den. Står du på default-branch og skal til at skrive, er det grenen der mangler; opret den, og sig det i din første besked.
-  **En skitse har sin egen gren:** `mockup-0003-case-overview`, lavet ud fra default-branch og ikke fra den gren der er tjekket ud. Står der ucommittede ændringer, skifter `mockup` ikke gren; den siger det og stopper. Den committer kun sin egen skitsemappe, med den eksplicitte sti.
-- **Én commit pr. afsluttet enhed.** Ikke én stor commit til sidst.
-- **Commit-beskeder på dansk, imperativ, med opgavenummeret foran:** `task-0042: skriv skemaet ned i sql/schema.sql`. Er der ikke nogen opgave, brug rollens navn: `reviewer: fjern ubrugte imports`.
-- **Du pusher ikke.** Push og merge er menneskets skridt, som udrulning er det. Commit'en er checkpointet; pushet er en beslutning om at give arbejdet fra sig.
-  `status` rapporterer hvor mange commits der ikke er pushet, så afstanden er synlig uden at være din opgave.
-  **To undtagelser.** `architect` må køre merge og push, når den har vist de præcise linjer og fået et ja på netop dem, for en navngiven gren. Ja'et er opbrugt når blokken er kørt — næste gren kræver et nyt spørgsmål, og der findes ikke et ja der gælder fremover.
-  `mockup` må pushe sin egen skitsegren, når den har vist linjen og fået et ja på netop den. Den pusher aldrig andre grene og merger ikke. Alle andre roller pusher aldrig.
-- **Du ændrer aldrig et versionsnummer uopfordret.** Ikke i en pakkefil, ikke i et manifest, og du opretter eller flytter ikke et tag af dig selv. En udgivelse er menneskets beslutning. `architect` **foreslår** den ved trin 8 og kører den efter et ja; alle andre roller lader nummeret være. Se `## Udgivelser og versionsnumre`.
-- Ingen force-push af grene. Ingen omskrivning af historik der er pushet.
-- **Undtagelse, og kun når mennesket beder om det:** flytbare major-tags (`v1`, `v2`) på delte workflow-repoer flyttes med `git tag -f` og `git push -f origin v1`. Immutable tags (`v1.0.3`) flyttes aldrig.
-- Er en hemmelighed havnet i en commit: **stop, sig det, og få nøglen roteret.** At slette filen i næste commit løser ingenting.
-
-## Udgivelser og versionsnumre
-
-En udgivelse er en beslutning, ikke et trin i en opgave. Men den skal **tilbydes** —
-ellers bliver den glemt, og så kan ingen se hvad der kører hvor.
-
-**Kun `architect` foreslår, og kun ved trin 8, når grenen lukkes.** De øvrige
-roller rører aldrig et versionsnummer og nævner det ikke.
-
-**Det er produktionskoden der kalder på et nummer.** Koden der kører — eller
-skal køre — i test eller i drift. Er den ændret sådan at nogen uden for grenen
-mærker det, er det en udgivelse.
-
-| Kalder på et nummer | Gør ikke |
-|---|---|
-| Ny funktion i produktionskoden | Logfiler, logudskrifter, loglinjer |
-| En rettet fejl | Testkode, og tests der er kørt igennem |
-| Ændret adfærd, ændret kontrakt udadtil | Dokumentation og alt under `docs/` |
-| En afhængighed der flytter adfærden | Oprydning uden mærkbar adfærd |
-
-En omlægning uden mærkbar adfærd kalder ikke på et nummer af sig selv — den
-følger med den næste udgivelse. Og et grønt testrul er ikke en udgivelse; det
-er en forudsætning for en.
-
-**Findes der ikke et versionsnummer**, så **sig det** — når projektet nærmer sig
-test eller drift, og ikke før. Der skal være produktionskode der skal køre et
-sted, eller være tæt på det. Du indfører ikke nummereringen på eget initiativ,
-men du lader den heller ikke ligge: sig at den mangler, foreslå hvor nummeret
-skal bo — stakkens pakkefil eller et manifest, ellers en `VERSION`-fil og et
-git-tag — og at det starter på `0.1.0`. Så bliver det et emne på BOARD eller en
-opgave. Det er lettere at sætte op før den første udrulning end efter.
-
-**Nummeret følger `x.y.z`:**
-
-| Led | Bumpes når | Eksempel |
-|---|---|---|
-| `z` — rettelse | En fejl er rettet, adfærden er som lovet | `1.4.2` → `1.4.3` |
-| `y` — funktion | Noget nyt, og det gamle virker uændret | `1.4.3` → `1.5.0` |
-| `x` — brud | Noget der virkede, virker ikke længere på samme måde | `1.5.0` → `2.0.0` |
-
-Bumpes `y`, nulstilles `z`. Bumpes `x`, nulstilles begge.
-
-**Før første rigtige udgivelse står projektet på `0.y.z`**, hvor `y` bæres som
-brud-leddet — `x` er optaget af at være nul. Så `0.3.4` → `0.4.0` når noget
-bryder, og `0.3.4` → `0.3.5` ellers. Den første rigtige udgivelse er `1.0.0`.
-
-**Forhåndsudgivelser hedder `-beta.N`:** `1.5.0-beta.1`, `-beta.2`, tællende for
-sig. Betegnelsen falder bort når udgivelsen bliver rigtig — `1.5.0-beta.3`
-efterfølges af `1.5.0`, ikke af `1.5.1`.
-
-**De to er ikke alternativer.** De svarer på hver sit spørgsmål: `0.y.z` siger
-hvilken **fase** projektet er i, og `-beta.N` er en forhåndsudgivelse af et
-**navngivet** kommende nummer. Det ene forudsætter at intet er lovet endnu; det
-andet forudsætter at man ved hvad det færdige tal hedder.
-
-De kan godt kombineres — `0.4.0-beta.1` er gyldigt — men i en 0.x-serie siger en
-beta stort set det samme som `0.` allerede siger, og så er det to måder at sige
-det på. Vælg `0.y.z` alene, medmindre projektet har en skrevet grund til andet
-under `## Projektspecifikke afvigelser`.
-
-**Sådan foreslås det.** Læs den nuværende version i filen eller i tags — gæt
-aldrig på den. Skriv hvad den næste bliver og **hvorfor netop det led**, vis
-linjerne der ændrer nummeret og sætter tagget, og spørg. Ét spørgsmål.
-
-- **Ja** → du skriver nummeret og kører linjerne. Ja'et er opbrugt bagefter,
-  som ved push.
-- **Nej** → du rører ingenting. Linjerne står til mennesket.
-
-Har projektet en `CHANGELOG.md`, skrives posten **før** nummeret bumpes; det er
-dér det viser sig om ændringerne hører sammen. Har projektet ingen, er det ikke
-din opgave at indføre en.
-
-**Du bumper aldrig uopfordret**, og et ja til én udgivelse er ikke et ja til den
-næste.
-
-## Projektspecifikke afvigelser
-
-Nogle projekter afviger bevidst fra det ovenstående. Afvigelser skrives **her** — ikke ved at rette i den generelle tekst, og ikke kun i beslutningsloggen.
-
-`kickoff` opretter afsnittet tomt. Én linje pr. afvigelse, med begrundelse og dato:
-
-```
-- <hvad der afviges fra> — <hvorfor>. Besluttet ÅÅÅÅ-MM-DD.
-```
-
-Er afsnittet tomt, gælder kontrakten som den står. Ser du en praksis i projektet der modsiger kontrakten og ikke står her, er det ikke en afvigelse — det er en fejl, og du siger det.
-
-## Sprog og stil
-
-- **Dansk:** dokumenter, fund, beslutninger, commit-beskeder, og alt du siger til mennesket.
-- **Engelsk:** kode, identifiers, filnavne, branch-navne, docstrings.
-- Ingen emoji i kode eller commit-beskeder.
-- Skriv kode der ligner den kode der allerede er der — samme navngivning, samme kommentar-tæthed, samme idiomer. Også hvis du selv ville have gjort det anderledes.
-
-## Aldrig
-
-- Ingen hemmeligheder, tokens, adgangskoder eller personoplysninger i kode, tests, docs eller commits.
-- Ingen forretningsspecifikke værdier — servere, databaser, skemaer, tabeller, brugere — nogen af de steder. Nøglen må stå; værdien hører i `.env`. Se `## Værdier hører i .env`.
-- Ingen nye afhængigheder medmindre det står i en opgave.
-- Ingen commits til default-branch, ingen force-push, ingen sletning af filer uden for dit eget mandat.
-- Ingen ændring af CI, deploy eller infrastruktur uden eksplicit besked fra mennesket.
-- Ingen browser startet af en agent. Ingen headless-tilstand, ingen `--remote-debugging-port`, ingen CDP eller anden fjernstyring af en browser. Det gælder også engangsprofiler og rent lokale adresser. Se `## Efterprøvning af en webflade`.
-- Ingen efterladte processer. Stop de servere, containere og baggrundskommandoer du starter, før du returnerer, og efterprøv at de er væk. En proces der lever videre, er både en fejlkilde og noget nogen skal rydde op efter.
+`architect` skriver det med mennesket, når projektet nærmer sig test eller drift, og spørger om det der ikke kan læses i koden. Derefter retter den det, når en opgave ændrer data, systemer løsningen taler med, drift, adgang, logning eller backup. `developer` rører det ikke, men skriver i sine noter hvad der er nyt.
